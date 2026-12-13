@@ -2,8 +2,17 @@
 """Prueba básica de UI en un emulador limpio; no automatiza el juego."""
 import re
 import subprocess
+import sys
+import traceback
 import time
 import xml.etree.ElementTree as ET
+
+def report_error(exc_type, exc, tb):
+    traceback.print_exception(exc_type, exc, tb)
+    print(f"::error title=Prueba Android::{exc_type.__name__}: {str(exc)}", flush=True)
+
+
+sys.excepthook = report_error
 
 PACKAGE = "com.arena.packopener"
 
