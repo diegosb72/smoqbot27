@@ -48,12 +48,16 @@ def seek(resource_id):
     # Vuelve al principio y recorre la pantalla hasta encontrar el control.
     for _ in range(6):
         scroll("up")
+    snapshots = []
     for _ in range(10):
-        node = find(resource_id)
+        root = dump()
+        nodes = list(root.iter("node"))
+        node = next((n for n in nodes if n.get("resource-id") == f"{PACKAGE}:id/{resource_id}"), None)
         if node is not None:
             return node
+        snapshots.append(",".join(n.get("resource-id", "").split("/")[-1] for n in nodes if n.get("resource-id")))
         scroll("down")
-    raise AssertionError(f"No se encontró {resource_id}")
+    raise AssertionError(f"No se encontró {resource_id}; IDs visibles: {snapshots}")
 
 
 def click(node):
