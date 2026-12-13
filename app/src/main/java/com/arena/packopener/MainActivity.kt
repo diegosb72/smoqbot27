@@ -261,7 +261,7 @@ class MainActivity : AppCompatActivity() {
         mark(txtPermBatt, batt, "Batería sin restricciones")
 
         val running = CaptureService.isRunning
-        btnStartStop.text = if (running) "■   DETENER BOT" else "▶   INICIAR BOT"
+        btnStartStop.text = if (running) "Detener bot" else "Iniciar bot"
         txtBotStatus.text = if (running) "Bot: " + CaptureService.statusText else "Bot parado."
 
         // LED de estado con pulso cuando trabaja
@@ -274,9 +274,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         txtStatusGlobal.text = if (acc && overlay && notif && batt) {
-            "Todo listo ✔"
+            "Permisos configurados"
         } else {
-            "Faltan permisos (marca los pendientes)"
+            "Revisa los permisos más abajo"
         }
     }
 }

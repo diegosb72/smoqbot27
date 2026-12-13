@@ -10,130 +10,73 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="20dp"
-        android:paddingTop="22dp"
+        android:paddingTop="24dp"
         android:paddingEnd="20dp"
-        android:paddingBottom="30dp">
+        android:paddingBottom="32dp">
 
+        <!-- App identity and a small photo; bot controls remain the priority. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:letterSpacing="0.13"
-                android:text="PACKOPENER"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.08"
-                android:text="SMOQ  /  27"
-                android:textColor="@color/accent"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:fontFamily="sans-serif-condensed"
-            android:text="TU BANQUILLO.\nTU PARTIDA."
-            android:textColor="@color/text_primary"
-            android:textSize="38sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Prepara la sesión y deja que los sobres rueden."
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp" />
-
-        <!-- A real photo, bundled locally so the screen remains offline. -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_card"
-            android:clipToOutline="true">
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="Sergio Camello jugando con el Atlético de Madrid"
-                android:scaleType="centerCrop"
-                android:src="@drawable/sergio_camello" />
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@drawable/bg_hero" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="bottom"
                 android:orientation="vertical"
-                android:padding="18dp">
-                <TextView style="@style/Eyebrow" android:text="EL TOQUE DE VALLECAS" />
+                android:paddingEnd="14dp">
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:fontFamily="sans-serif-condensed"
-                    android:text="SERGIO\nCAMELLO"
-                    android:textColor="#FFFFFF"
-                    android:textSize="26sp"
+                    android:text="PACKOPENER"
+                    android:letterSpacing="0.08"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Corazón, fútbol y sobres."
-                    android:textColor="#E8EFEA"
-                    android:textSize="12sp" />
+                    android:layout_marginTop="6dp"
+                    android:text="Smoq 27"
+                    android:textColor="@color/text_primary"
+                    android:textSize="29sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Abridor automático de sobres"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
             </LinearLayout>
-        </FrameLayout>
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="104dp"
+                android:background="@drawable/bg_photo"
+                android:clipToOutline="true">
+                <ImageView
+                    android:id="@+id/imgCamello"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Sergio Camello con la camiseta del Rayo Vallecano"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/sergio_camello_rayo" />
+            </FrameLayout>
+        </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="end"
-            android:text="Foto: Werner100359 · CC BY-SA 4.0"
-            android:textColor="@color/text_dim"
-            android:textSize="10sp" />
-
-        <LinearLayout style="@style/SectionCard">
-            <TextView style="@style/Eyebrow" android:text="CENTRO DE CONTROL" />
-            <TextView style="@style/SectionTitle" android:text="Tu sesión" />
+        <LinearLayout style="@style/SectionCard" android:layout_marginTop="24dp">
             <TextView
-                android:id="@+id/txtStatusGlobal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Comprobando permisos…"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-            <Button
-                android:id="@+id/btnStartStop"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="17dp"
-                android:background="@drawable/btn_primary"
-                android:backgroundTint="@null"
-                android:text="▶   INICIAR BOT"
-                android:textAllCaps="false"
-                android:textColor="#0A1723"
-                android:textSize="15sp"
+                android:text="Bot"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
                 android:textStyle="bold" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="10dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <View
@@ -143,58 +86,77 @@
                     android:background="@drawable/dot_red" />
                 <TextView
                     android:id="@+id/txtBotStatus"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="9dp"
+                    android:layout_weight="1"
                     android:text="Bot parado."
                     android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
+            <TextView
+                android:id="@+id/txtStatusGlobal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Comprobando permisos…"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp" />
+            <Button
+                android:id="@+id/btnStartStop"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/btn_primary"
+                android:backgroundTint="@null"
+                android:text="Iniciar bot"
+                android:textAllCaps="false"
+                android:textColor="#18191B"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout style="@style/SectionCard">
-            <TextView style="@style/Eyebrow" android:text="01  /  PLAN DE JUEGO" />
-            <TextView style="@style/SectionTitle" android:text="A tu manera" />
+            <TextView style="@style/SectionTitle" android:layout_marginTop="0dp" android:text="Apertura" />
             <TextView style="@style/FieldLabel" android:text="Al terminar cada sobre" />
             <RadioGroup
                 android:id="@+id/rgFinalAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp">
-                <RadioButton android:id="@+id/rbSaveAll" style="@style/Choice" android:checked="true" android:text="SAVE ALL · guardar todas" />
-                <RadioButton android:id="@+id/rbSellDupes" style="@style/Choice" android:text="SELL DUPLICATES · vender duplicados" />
-                <RadioButton android:id="@+id/rbSellAll" style="@style/Choice" android:text="SELL ALL · vender todo" />
+                <RadioButton android:id="@+id/rbSaveAll" style="@style/Choice" android:checked="true" android:text="Guardar todas" />
+                <RadioButton android:id="@+id/rbSellDupes" style="@style/Choice" android:text="Vender duplicadas" />
+                <RadioButton android:id="@+id/rbSellAll" style="@style/Choice" android:text="Vender todas" />
             </RadioGroup>
-            <Switch android:id="@+id/swContinuous" style="@style/Choice" android:layout_marginTop="8dp" android:text="Modo continuo: comprar y abrir sobres" />
-            <TextView style="@style/FieldLabel" android:labelFor="@id/etCoinReserve" android:text="Reserva de monedas" />
+            <Switch android:id="@+id/swContinuous" style="@style/Choice" android:layout_marginTop="8dp" android:text="Comprar y abrir sobres continuamente" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etCoinReserve" android:text="Reserva mínima de monedas" />
             <EditText android:id="@+id/etCoinReserve" style="@style/FieldInput" android:hint="50000000" android:inputType="number" />
             <TextView style="@style/FieldLabel" android:labelFor="@id/etMaxPacks" android:text="Máximo de sobres por sesión" />
             <EditText android:id="@+id/etMaxPacks" style="@style/FieldInput" android:hint="50" android:inputType="number" />
-            <TextView style="@style/FieldLabel" android:text="Velocidad de toques" />
+            <TextView style="@style/FieldLabel" android:text="Velocidad" />
             <RadioGroup
                 android:id="@+id/rgSpeed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp">
-                <RadioButton android:id="@+id/rbSpeedSlow" style="@style/Choice" android:text="Lenta · más segura" />
+                <RadioButton android:id="@+id/rbSpeedSlow" style="@style/Choice" android:text="Lenta" />
                 <RadioButton android:id="@+id/rbSpeedNormal" style="@style/Choice" android:checked="true" android:text="Normal" />
                 <RadioButton android:id="@+id/rbSpeedFast" style="@style/Choice" android:text="Rápida" />
             </RadioGroup>
         </LinearLayout>
 
         <LinearLayout style="@style/SectionCard">
-            <TextView style="@style/Eyebrow" android:text="02  /  ELECCIÓN DE CARTAS" />
-            <TextView style="@style/SectionTitle" android:text="AutoPicker" />
+            <TextView style="@style/SectionTitle" android:layout_marginTop="0dp" android:text="AutoPick" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Elige una de tres cartas según tus prioridades."
+                android:text="Elige una de las tres cartas disponibles."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
             <Switch android:id="@+id/swAutoPick" style="@style/Choice" android:layout_marginTop="12dp" android:text="Activar AutoPick" />
-            <Switch android:id="@+id/swPickSafe" style="@style/Choice" android:text="Modo seguro · solo avisar, sin tocar" />
-            <TextView style="@style/FieldLabel" android:labelFor="@id/etPriorityPlayers" android:text="Jugadores de prioridad máxima · uno por línea" />
+            <Switch android:id="@+id/swPickSafe" style="@style/Choice" android:text="Modo seguro: avisar sin elegir" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etPriorityPlayers" android:text="Jugadores prioritarios (uno por línea)" />
             <EditText
                 android:id="@+id/etPriorityPlayers"
                 style="@style/FieldInput"
@@ -205,31 +167,29 @@
         </LinearLayout>
 
         <LinearLayout style="@style/SectionCard">
-            <TextView style="@style/Eyebrow" android:text="03  /  ANTES DE SALIR" />
-            <TextView style="@style/SectionTitle" android:text="Permisos" />
+            <TextView style="@style/SectionTitle" android:layout_marginTop="0dp" android:text="Permisos" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="Revisa los accesos necesarios para que funcione el bot."
+                android:text="Configura los permisos del bot."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
             <TextView android:id="@+id/txtPermAcc" style="@style/FieldLabel" android:text="Accesibilidad" />
-            <Button android:id="@+id/btnPermAcc" style="@style/PermissionButton" android:text="Abrir ajustes de accesibilidad" />
+            <Button android:id="@+id/btnPermAcc" style="@style/PermissionButton" android:text="Abrir accesibilidad" />
             <TextView android:id="@+id/txtPermOverlay" style="@style/FieldLabel" android:text="Superposición" />
             <Button android:id="@+id/btnPermOverlay" style="@style/PermissionButton" android:text="Permitir superposición" />
             <TextView android:id="@+id/txtPermNotif" style="@style/FieldLabel" android:text="Notificaciones" />
             <Button android:id="@+id/btnPermNotif" style="@style/PermissionButton" android:text="Permitir notificaciones" />
             <TextView android:id="@+id/txtPermBatt" style="@style/FieldLabel" android:text="Batería" />
-            <Button android:id="@+id/btnPermBatt" style="@style/PermissionButton" android:text="Quitar optimización de batería" />
+            <Button android:id="@+id/btnPermBatt" style="@style/PermissionButton" android:text="Quitar restricción de batería" />
         </LinearLayout>
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:lineSpacingExtra="3dp"
-            android:text="EN VIVO  /  En Ajustes › Batería, pon la app en «Sin restricciones» y permite el inicio automático para evitar cierres en segundo plano."
+            android:text="En Vivo, selecciona «Sin restricciones» en los ajustes de batería y permite el inicio automático."
             android:textColor="@color/text_dim"
             android:textSize="12sp" />
     </LinearLayout>

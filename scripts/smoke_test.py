@@ -72,7 +72,9 @@ adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 time.sleep(3)
 root = dump()
 texts = " ".join(node.get("text", "") for node in root.iter("node"))
-assert "CAMELLO" in texts, "La tarjeta de Sergio Camello no aparece en la pantalla inicial"
+assert any(n.get("resource-id") == f"{PACKAGE}:id/imgCamello" and
+           "Rayo Vallecano" in n.get("content-desc", "") for n in root.iter("node")), \
+    "La foto de Sergio Camello no aparece en la pantalla inicial"
 assert "PACKOPENER" in texts, "No se muestra la cabecera"
 adb("shell", "screencap", "-p", "/sdcard/packopener-home.png")
 adb("pull", "/sdcard/packopener-home.png", "packopener-home.png")

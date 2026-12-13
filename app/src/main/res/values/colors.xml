@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0A1723</color>
-    <color name="bg_soft">#101F2B</color>
-    <color name="card">#122735</color>
-    <color name="field">#0C1D29</color>
-    <color name="border">#345063</color>
-    <color name="accent">#D5F05A</color>
-    <color name="accent_dark">#A6C638</color>
-    <color name="indigo">#799DA8</color>
-    <color name="text_primary">#F4F6EC</color>
-    <color name="text_secondary">#B2C1C3</color>
-    <color name="text_dim">#8A9C9F</color>
-    <color name="green">#C6EB64</color>
-    <color name="amber">#FFD184</color>
-    <color name="red">#FF9C8E</color>
-    <color name="accent2">#799DA8</color>
-    <color name="danger">#FF9C8E</color>
+    <color name="bg">#101216</color>
+    <color name="bg_soft">#15181D</color>
+    <color name="card">#1A1D22</color>
+    <color name="field">#121519</color>
+    <color name="border">#34383F</color>
+    <color name="accent">#E95D54</color>
+    <color name="accent_dark">#C94740</color>
+    <color name="indigo">#A6ADB4</color>
+    <color name="text_primary">#F5F3EE</color>
+    <color name="text_secondary">#BEC1C5</color>
+    <color name="text_dim">#92979C</color>
+    <color name="green">#9DDBB1</color>
+    <color name="amber">#F0C47E</color>
+    <color name="red">#F0877D</color>
+    <color name="accent2">#A6ADB4</color>
+    <color name="danger">#F0877D</color>
 </resources>
