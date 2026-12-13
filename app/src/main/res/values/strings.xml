@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PackOpener Smoq27</string>
+    <string name="tap_service_label">Toque automático PackOpener</string>
+    <string name="accessibility_desc">Permite que PackOpener toque la pantalla por ti dentro del juego (abrir sobres, saltar animaciones y pulsar botones). No lee el contenido de otras apps.</string>
+</resources>
