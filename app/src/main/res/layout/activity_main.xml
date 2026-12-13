@@ -2,406 +2,234 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_window"
+    android:background="@color/bg"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="30dp">
 
-        <!-- HEADER -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:letterSpacing="0.13"
+                android:text="PACKOPENER"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="SMOQ  /  27"
+                android:textColor="@color/accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.12"
-            android:text="PACKOPENER"
-            android:textColor="@color/accent"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Smoq 27 · Automatizador"
+            android:layout_marginTop="28dp"
+            android:fontFamily="sans-serif-condensed"
+            android:text="TU BANQUILLO.\nTU PARTIDA."
             android:textColor="@color/text_primary"
-            android:textSize="24sp"
+            android:textSize="38sp"
             android:textStyle="bold" />
-
         <TextView
-            android:id="@+id/txtStatusGlobal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Comprobando permisos…"
+            android:text="Prepara la sesión y deja que los sobres rueden."
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
-        <!-- CARD: PERMISOS -->
-        <LinearLayout
+        <!-- A real photo, bundled locally so the screen remains offline. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card"
+            android:clipToOutline="true">
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Sergio Camello jugando con el Atlético de Madrid"
+                android:scaleType="centerCrop"
+                android:src="@drawable/sergio_camello" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_hero" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="bottom"
+                android:orientation="vertical"
+                android:padding="18dp">
+                <TextView style="@style/Eyebrow" android:text="EL TOQUE DE VALLECAS" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="sans-serif-condensed"
+                    android:text="SERGIO\nCAMELLO"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Corazón, fútbol y sobres."
+                    android:textColor="#E8EFEA"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:layout_marginTop="6dp"
+            android:gravity="end"
+            android:text="Foto: Werner100359 · CC BY-SA 4.0"
+            android:textColor="@color/text_dim"
+            android:textSize="10sp" />
 
+        <LinearLayout style="@style/SectionCard">
+            <TextView style="@style/Eyebrow" android:text="CENTRO DE CONTROL" />
+            <TextView style="@style/SectionTitle" android:text="Tu sesión" />
             <TextView
+                android:id="@+id/txtStatusGlobal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.10"
-                android:text="PERMISOS"
-                android:textColor="@color/text_dim"
-                android:textSize="11sp"
+                android:layout_marginTop="6dp"
+                android:text="Comprobando permisos…"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+            <Button
+                android:id="@+id/btnStartStop"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="17dp"
+                android:background="@drawable/btn_primary"
+                android:backgroundTint="@null"
+                android:text="▶   INICIAR BOT"
+                android:textAllCaps="false"
+                android:textColor="#0A1723"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/txtPermAcc"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:text="Accesibilidad (toque automático)"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnPermAcc"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/btn_secondary"
-                android:minHeight="46dp"
-                android:text="Abrir ajustes de accesibilidad"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/txtPermOverlay"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Superponer sobre otras apps"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnPermOverlay"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/btn_secondary"
-                android:minHeight="46dp"
-                android:text="Permitir superposición"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/txtPermNotif"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Notificaciones"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnPermNotif"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/btn_secondary"
-                android:minHeight="46dp"
-                android:text="Permitir notificaciones"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/txtPermBatt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Batería sin restricciones"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
-
-            <Button
-                android:id="@+id/btnPermBatt"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/btn_secondary"
-                android:minHeight="46dp"
-                android:text="Quitar optimización de batería"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <View
+                    android:id="@+id/dotBot"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:background="@drawable/dot_red" />
+                <TextView
+                    android:id="@+id/txtBotStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="Bot parado."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <!-- CARD: COMPORTAMIENTO -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.10"
-                android:text="COMPORTAMIENTO"
-                android:textColor="@color/text_dim"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="Al terminar cada sobre"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
+        <LinearLayout style="@style/SectionCard">
+            <TextView style="@style/Eyebrow" android:text="01  /  PLAN DE JUEGO" />
+            <TextView style="@style/SectionTitle" android:text="A tu manera" />
+            <TextView style="@style/FieldLabel" android:text="Al terminar cada sobre" />
             <RadioGroup
                 android:id="@+id/rgFinalAction"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp">
-
-                <RadioButton
-                    android:id="@+id/rbSaveAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="SAVE ALL — guardar todas"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <RadioButton
-                    android:id="@+id/rbSellDupes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SELL DUPLICATES — vender duplicados"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <RadioButton
-                    android:id="@+id/rbSellAll"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="SELL ALL — vender todo"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                <RadioButton android:id="@+id/rbSaveAll" style="@style/Choice" android:checked="true" android:text="SAVE ALL · guardar todas" />
+                <RadioButton android:id="@+id/rbSellDupes" style="@style/Choice" android:text="SELL DUPLICATES · vender duplicados" />
+                <RadioButton android:id="@+id/rbSellAll" style="@style/Choice" android:text="SELL ALL · vender todo" />
             </RadioGroup>
-
-            <Switch
-                android:id="@+id/swContinuous"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:minHeight="48dp"
-                android:text="Modo continuo: comprar/abrir sobres"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Reserva de monedas (parar al bajar de)"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/etCoinReserve"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_edittext"
-                android:hint="50000000"
-                android:inputType="number"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_dim"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Máximo de sobres por sesión"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
-            <EditText
-                android:id="@+id/etMaxPacks"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_edittext"
-                android:hint="50"
-                android:inputType="number"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_dim"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Velocidad de toques"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
+            <Switch android:id="@+id/swContinuous" style="@style/Choice" android:layout_marginTop="8dp" android:text="Modo continuo: comprar y abrir sobres" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etCoinReserve" android:text="Reserva de monedas" />
+            <EditText android:id="@+id/etCoinReserve" style="@style/FieldInput" android:hint="50000000" android:inputType="number" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etMaxPacks" android:text="Máximo de sobres por sesión" />
+            <EditText android:id="@+id/etMaxPacks" style="@style/FieldInput" android:hint="50" android:inputType="number" />
+            <TextView style="@style/FieldLabel" android:text="Velocidad de toques" />
             <RadioGroup
                 android:id="@+id/rgSpeed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp">
-
-                <RadioButton
-                    android:id="@+id/rbSpeedSlow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Lenta (más segura)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <RadioButton
-                    android:id="@+id/rbSpeedNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Normal"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <RadioButton
-                    android:id="@+id/rbSpeedFast"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Rápida"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
+                android:layout_marginTop="4dp">
+                <RadioButton android:id="@+id/rbSpeedSlow" style="@style/Choice" android:text="Lenta · más segura" />
+                <RadioButton android:id="@+id/rbSpeedNormal" style="@style/Choice" android:checked="true" android:text="Normal" />
+                <RadioButton android:id="@+id/rbSpeedFast" style="@style/Choice" android:text="Rápida" />
             </RadioGroup>
         </LinearLayout>
 
-        <!-- CARD: AUTOPICKER -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical"
-            android:padding="18dp">
-
+        <LinearLayout style="@style/SectionCard">
+            <TextView style="@style/Eyebrow" android:text="02  /  ELECCIÓN DE CARTAS" />
+            <TextView style="@style/SectionTitle" android:text="AutoPicker" />
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.10"
-                android:text="AUTOPICKER"
-                android:textColor="@color/text_dim"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Elige 1 de 3 cartas automáticamente"
+                android:layout_marginTop="5dp"
+                android:text="Elige una de tres cartas según tus prioridades."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
-
-            <Switch
-                android:id="@+id/swAutoPick"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:minHeight="48dp"
-                android:text="AutoPick activado"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <Switch
-                android:id="@+id/swPickSafe"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="Modo seguro: solo avisar, sin tocar"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Jugadores de PRIORIDAD MÁXIMA (uno por línea)"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
+            <Switch android:id="@+id/swAutoPick" style="@style/Choice" android:layout_marginTop="12dp" android:text="Activar AutoPick" />
+            <Switch android:id="@+id/swPickSafe" style="@style/Choice" android:text="Modo seguro · solo avisar, sin tocar" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etPriorityPlayers" android:text="Jugadores de prioridad máxima · uno por línea" />
             <EditText
                 android:id="@+id/etPriorityPlayers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_edittext"
+                style="@style/FieldInput"
                 android:gravity="top|start"
-                android:hint="Mbappé&#10;Haaland&#10;Yamal"
+                android:hint="Camello&#10;Mbappé&#10;Yamal"
                 android:inputType="textMultiLine"
-                android:minLines="3"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_dim"
-                android:textSize="14sp" />
+                android:minLines="3" />
         </LinearLayout>
 
-        <!-- CTA -->
-        <Button
-            android:id="@+id/btnStartStop"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/btn_primary"
-            android:text="▶   INICIAR BOT"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <!-- ESTADO -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:id="@+id/dotBot"
-                android:layout_width="9dp"
-                android:layout_height="9dp"
-                android:background="@drawable/dot_red" />
-
+        <LinearLayout style="@style/SectionCard">
+            <TextView style="@style/Eyebrow" android:text="03  /  ANTES DE SALIR" />
+            <TextView style="@style/SectionTitle" android:text="Permisos" />
             <TextView
-                android:id="@+id/txtBotStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="Bot parado."
+                android:layout_marginTop="5dp"
+                android:text="Revisa los accesos necesarios para que funcione el bot."
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp" />
+            <TextView android:id="@+id/txtPermAcc" style="@style/FieldLabel" android:text="Accesibilidad" />
+            <Button android:id="@+id/btnPermAcc" style="@style/PermissionButton" android:text="Abrir ajustes de accesibilidad" />
+            <TextView android:id="@+id/txtPermOverlay" style="@style/FieldLabel" android:text="Superposición" />
+            <Button android:id="@+id/btnPermOverlay" style="@style/PermissionButton" android:text="Permitir superposición" />
+            <TextView android:id="@+id/txtPermNotif" style="@style/FieldLabel" android:text="Notificaciones" />
+            <Button android:id="@+id/btnPermNotif" style="@style/PermissionButton" android:text="Permitir notificaciones" />
+            <TextView android:id="@+id/txtPermBatt" style="@style/FieldLabel" android:text="Batería" />
+            <Button android:id="@+id/btnPermBatt" style="@style/PermissionButton" android:text="Quitar optimización de batería" />
         </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="14dp"
-            android:text="Consejo Vivo: en Ajustes › Batería pon esta app en «Sin restricciones» y permite el inicio automático, o Funtouch OS la cerrará en segundo plano."
+            android:layout_marginTop="18dp"
+            android:lineSpacingExtra="3dp"
+            android:text="EN VIVO  /  En Ajustes › Batería, pon la app en «Sin restricciones» y permite el inicio automático para evitar cierres en segundo plano."
             android:textColor="@color/text_dim"
             android:textSize="12sp" />
     </LinearLayout>

@@ -1,25 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta profesional: oscuro con tinte azulado + acento turquesa -->
-    <color name="bg">#0B1115</color>
-    <color name="bg_soft">#0D151A</color>
-    <color name="card">#121A20</color>
-    <color name="field">#0E161C</color>
-    <color name="border">#1AFFFFFF</color>
-
-    <color name="accent">#2DD4BF</color>
-    <color name="accent_dark">#14B8A6</color>
-    <color name="indigo">#6366F1</color>
-
-    <color name="text_primary">#E9EFF3</color>
-    <color name="text_secondary">#8697A2</color>
-    <color name="text_dim">#5C6B75</color>
-
-    <color name="green">#34D399</color>
-    <color name="amber">#FBBF24</color>
-    <color name="red">#F87171</color>
-
-    <!-- compatibilidad con nombres antiguos -->
-    <color name="accent2">#6366F1</color>
-    <color name="danger">#F87171</color>
+    <color name="bg">#0A1723</color>
+    <color name="bg_soft">#101F2B</color>
+    <color name="card">#122735</color>
+    <color name="field">#0C1D29</color>
+    <color name="border">#345063</color>
+    <color name="accent">#D5F05A</color>
+    <color name="accent_dark">#A6C638</color>
+    <color name="indigo">#799DA8</color>
+    <color name="text_primary">#F4F6EC</color>
+    <color name="text_secondary">#B2C1C3</color>
+    <color name="text_dim">#8A9C9F</color>
+    <color name="green">#C6EB64</color>
+    <color name="amber">#FFD184</color>
+    <color name="red">#FF9C8E</color>
+    <color name="accent2">#799DA8</color>
+    <color name="danger">#FF9C8E</color>
 </resources>

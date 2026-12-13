@@ -243,7 +243,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun mark(tv: TextView, ok: Boolean, label: String) {
-        tv.text = label
+        tv.text = (if (ok) "✓  " else "!  ") + label
         tv.setTextColor(
             ContextCompat.getColor(this, if (ok) R.color.green else R.color.amber)
         )
