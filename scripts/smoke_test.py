@@ -91,6 +91,9 @@ assert seek("btnPermOverlay").get("clickable") == "true", "El permiso de superpo
 # no se pone en marcha el bot ni se conceden permisos automáticamente.
 click(seek("btnStartStop"))
 time.sleep(2)
+# Volver de los ajustes de accesibilidad antes de reiniciar la actividad.
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+time.sleep(1)
 adb("shell", "am", "force-stop", PACKAGE)
 adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 time.sleep(2)
