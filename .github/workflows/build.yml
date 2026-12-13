@@ -74,3 +74,32 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: apk/*.apk
+
+  archive-tested-apk:
+    # One-time publication for this branch; only after the emulator test succeeds.
+    if: github.event_name == 'pull_request' && github.head_ref == 'arena/3edee3a9-smoqbot27' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [build, smoke-test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: PackOpener-debug-apk
+          path: apk
+      - name: Subir APK probado a la rama
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          test "$(git ls-remote origin "refs/heads/$TARGET_BRANCH" | cut -f1)" = "$EXPECTED_SHA"
+          cp apk/app-debug.apk releases/PackOpener-Smoq27-v2.3-debug.apk
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add releases/PackOpener-Smoq27-v2.3-debug.apk
+          git commit -m 'Add tested PackOpener 2.3 debug APK'
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
