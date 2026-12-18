@@ -79,6 +79,7 @@ class CaptureService : Service() {
         super.onCreate()
         isRunning = true
         Prefs.init(this)
+        android.util.Log.i("PackCapture", "Service created")
         brain = BotBrain {
             BotBrain.BotConfig(
                 finalAction = Prefs.finalAction,
@@ -190,6 +191,7 @@ class CaptureService : Service() {
         }
 
         active = true
+        android.util.Log.i("PackCapture", "Capturing display ${realW}x${realH}")
         setStatus("Analizando pantalla…")
         handler.post(cycle)
     }
@@ -276,6 +278,7 @@ class CaptureService : Service() {
                 image.close()
             } catch (_: Throwable) {
             }
+            android.util.Log.e("PackCapture", "Capture failed", t)
             busy = false
         }
     }
@@ -285,6 +288,7 @@ class CaptureService : Service() {
             busy = false
             return
         }
+        if (d !is Decision.None) android.util.Log.i("PackCapture", "Decision: $d")
         when (d) {
             is Decision.Tap -> {
                 val label = d.label
@@ -442,6 +446,7 @@ class CaptureService : Service() {
     }
 
     private fun setStatus(s: String) {
+        if (statusText != s) android.util.Log.i("PackCapture", "Status: $s")
         statusText = s
     }
 

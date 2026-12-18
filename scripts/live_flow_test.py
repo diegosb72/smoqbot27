@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 def report_error(exc_type, exc, tb):
     traceback.print_exception(exc_type, exc, tb)
-    print(f"::error title=Prueba Android::{exc_type.__name__}: {str(exc)}", flush=True)
+    print(f"::error title=Prueba Android::{exc_type.__name__}: {str(exc).replace(chr(10), '%0A')}", flush=True)
 
 
 sys.excepthook = report_error
@@ -82,6 +82,8 @@ adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 time.sleep(3)
 if seek("swAutoPick").get("checked") != "true": click(seek("swAutoPick"))
 if seek("swPickSafe").get("checked") == "true": click(seek("swPickSafe"))
+assert seek("swAutoPick").get("checked") == "true", "AutoPick no activado"
+assert seek("swPickSafe").get("checked") == "false", "Modo solo aviso sigue activo"
 click(seek("btnStartStop"))
 time.sleep(2)
 # Android asks for a screen-capture permission. Select entire-screen capture
@@ -105,7 +107,8 @@ for _ in range(8):
 else:
     raise AssertionError(f"No se pudo conceder captura de pantalla: {all_text}")
 time.sleep(2)
-adb("shell", "am", "start", "-W", "-n", "com.arena.packopener.test/com.arena.packopener.FakeGameActivity")
+launch = adb("shell", "am", "start", "-W", "-n", "com.arena.packopener.test/com.arena.packopener.FakeGameActivity")
+assert "Error" not in launch, launch
 # Move the floating handle down over the first card: the bot must still capture
 # and touch the card, not its own panel.
 time.sleep(2)
@@ -118,8 +121,10 @@ while time.monotonic() < deadline:
     time.sleep(2)
 else:
     log = adb("logcat", "-d", "-s", "FakeGame:I")
-    status = adb("shell", "dumpsys", "notification", "--noredact")
-    raise AssertionError("No avanzó por pick y sobre. Toques del juego: " + log[-3000:] + " Notificación: " + status[-3000:])
+    detailed = adb("logcat", "-d", "-s", "PackCapture:I", "FakeGame:I", "AndroidRuntime:E")
+    nodes = list(dump().iter("node"))
+    visible = " | ".join(n.get("text", "") for n in nodes if n.get("text", ""))
+    raise AssertionError("No avanzó por pick y sobre. Pantalla: " + visible + "\nRegistros: " + detailed[-7000:])
 assert all(f"step={step}" in log for step in range(1, 6)), log
 print("OK: captura real, OCR, gestos y panel superpuesto avanzan por pick y sobre")
 adb("shell", "am", "force-stop", PACKAGE)
