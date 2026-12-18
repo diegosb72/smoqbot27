@@ -25,7 +25,10 @@ object OcrAnalyzer {
         analyze(bitmap) { full ->
             val w = bitmap.width
             val h = bitmap.height
-            if (PickParser.parse(full, w, h).size < 2) {
+            // A single recognizable card can be enough to justify a closer
+            // look; special designs must not need to match a template first.
+            // Do not perform the extra scans on obvious pack/result screens.
+            if (PickParser.parse(full, w, h).isEmpty() || obviousNonPick(full)) {
                 onDone(full)
             } else {
                 val regions = listOf(
@@ -67,8 +70,22 @@ object OcrAnalyzer {
                         enlarged.recycle()
                         analyze(normalized) { contrast ->
                             add(contrast)
-                            normalized.recycle()
-                            scanScore(index + 1)
+                            val readable = PickParser.parse(combined, w, h)
+                                .any { it.box.left == cardLeft && it.rating != null }
+                            if (readable) {
+                                normalized.recycle()
+                                scanScore(index + 1)
+                            } else {
+                                // Some designs have light numbers on a dark
+                                // background; retry with the opposite polarity.
+                                val inverse = invert(normalized)
+                                normalized.recycle()
+                                analyze(inverse) { inverseText ->
+                                    add(inverseText)
+                                    inverse.recycle()
+                                    scanScore(index + 1)
+                                }
+                            }
                         }
                     }
                 }
@@ -94,6 +111,24 @@ object OcrAnalyzer {
                 scan(0)
             }
         }
+    }
+
+    private fun obviousNonPick(items: List<OcrItem>): Boolean {
+        val text = items.joinToString(" ") { it.text.uppercase() }
+        return listOf("SKIP", "SALTAR", "OMITIR", "BONUS", "SAVE ALL", "SELL ALL",
+            "SELL DUPLICATES", "GUARDAR TODO", "VENDER TODO", "MY CARDS", "MIS CARTAS",
+            "NEXT PACK", "OPEN PACK", "BUY PACK").any { label ->
+            Regex("(?<![A-Z])" + Regex.escape(label) + "(?![A-Z])").containsMatchIn(text)
+        }
+    }
+
+    private fun invert(input: Bitmap): Bitmap {
+        val width = input.width
+        val height = input.height
+        val pixels = IntArray(width * height)
+        input.getPixels(pixels, 0, width, 0, 0, width, height)
+        for (i in pixels.indices) pixels[i] = pixels[i] xor 0x00ffffff
+        return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     }
 
     private fun contrastNormalized(input: Bitmap): Bitmap {

@@ -14,9 +14,19 @@ import java.util.concurrent.TimeUnit
  * Status and currency are masked in test fixtures; card geometry is unchanged. */
 @RunWith(AndroidJUnit4::class)
 class ScreenshotOcrTest {
-    private fun read(name: String): Pair<List<OcrItem>, Pair<Int, Int>> {
+    private fun read(name: String, invertScores: Boolean = false): Pair<List<OcrItem>, Pair<Int, Int>> {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
-        val original = assets.open(name).use { BitmapFactory.decodeStream(it) }
+        val decoded = assets.open(name).use { BitmapFactory.decodeStream(it) }
+        val original = if (!invertScores) decoded else decoded.copy(Bitmap.Config.ARGB_8888, true).also { copy ->
+            decoded.recycle()
+            // Simulate a light-on-dark score without changing the card layout.
+            val regions = listOf(floatArrayOf(.12f,.195f,.235f,.235f), floatArrayOf(.57f,.195f,.685f,.235f), floatArrayOf(.35f,.545f,.48f,.585f))
+            for (r in regions) {
+                val left = (r[0]*copy.width).toInt(); val top = (r[1]*copy.height).toInt()
+                val right = (r[2]*copy.width).toInt(); val bottom = (r[3]*copy.height).toInt()
+                for (y in top until bottom) for (x in left until right) copy.setPixel(x, y, copy.getPixel(x, y) xor 0x00ffffff)
+            }
+        }
         val width = 1080
         val height = (width.toFloat() * original.height / original.width).toInt()
         val image = Bitmap.createScaledBitmap(original, width, height, true)
@@ -59,6 +69,11 @@ class ScreenshotOcrTest {
                 val found = search.decide(items, size.first, size.second, 2000)
                 if (found !is Decision.TargetFound) errors.add("$file: expected Bremer search alert, got $found; cards=$cards")
             }
+        }
+        run {
+            val (items, size) = read("pick_papin.jpg", invertScores = true)
+            val scores = PickParser.parse(items, size.first, size.second).map { it.rating }
+            if (scores != listOf(85, 83, 89)) errors.add("Simulated inverted score contrast: expected [85, 83, 89], got $scores")
         }
         for ((file, action) in listOf("pack_actions.jpg" to "SAVE ALL", "pack_skip.jpg" to "SKIP", "pack_next.jpg" to "NEXT PACK", "pick_next.jpg" to "NEXT PACK")) {
             val (items, size) = read(file)
