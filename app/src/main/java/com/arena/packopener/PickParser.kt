@@ -32,7 +32,12 @@ object PickParser {
             x in r.ratingLeft..r.ratingRight && y <= r.ratingBottom
         }.mapNotNull { item -> rating(item.text)?.let { item to it } }
         val score = ratings.map { it.second }.distinct().singleOrNull()
-        val names = zone.map { cleanName(it.text) }.filter { it.length >= 3 }
+        // Player names sit on the strip just above the statistics, not in
+        // the statistics row (ML Kit can join PAC/SHO into a fake name).
+        val nameTop = if (r.top < .3f) .275f else .62f
+        val nameBottom = if (r.top < .3f) .315f else .67f
+        val names = zone.filter { it.rect.exactCenterY() / h in nameTop..nameBottom }
+            .map { cleanName(it.text) }.filter { it.length >= 3 }
         val name = names.maxByOrNull { it.length }?.take(28) ?: ""
         val hasPosition = zone.any { item -> item.text.uppercase().split(Regex("[^A-Z]+" )).any { it in positions } }
         val hasStats = zone.any { item -> item.text.uppercase().split(Regex("[^A-Z]+" )).any { it in stats } }
