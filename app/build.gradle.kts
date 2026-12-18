@@ -11,6 +11,7 @@ android {
         applicationId = "com.arena.packopener"
         minSdk = 26
         targetSdk = 34
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 16
         versionName = "2.6"
     }
@@ -36,6 +37,8 @@ android {
 }
 
 dependencies {
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
     implementation("androidx.core:core-ktx:1.13.1")

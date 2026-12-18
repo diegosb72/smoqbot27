@@ -22,10 +22,15 @@ jobs:
       - name: Compilar APK de pruebas
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testDebugUnitTest assembleDebug 2>&1 | tee gradle-build.log || {
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest 2>&1 | tee gradle-build.log || {
             grep -E -A 12 '(^e:|\* What went wrong:|FAILED|Could not|error:)' gradle-build.log | head -60 | awk '{printf "%s%%0A", $0} END {print ""}' | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PackOpener-android-test-apk
+          path: app/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: PackOpener-debug-apk
@@ -42,6 +47,10 @@ jobs:
         with:
           name: PackOpener-debug-apk
           path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: PackOpener-android-test-apk
+          path: test-apk
       - name: Habilitar aceleración del emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,6 +65,10 @@ jobs:
           disable-animations: true
           script: |
             adb install apk/app-debug.apk
+            adb install test-apk/app-debug-androidTest.apk
+            set -o pipefail
+            adb shell am instrument -w com.arena.packopener.test/androidx.test.runner.AndroidJUnitRunner | tee ocr-test.log
+            grep -q 'OK (' ocr-test.log || { sed -n '1,100p' ocr-test.log | awk '{printf "%s%%0A", $0} END {print ""}' | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
             python3 scripts/smoke_test.py
       - name: Guardar captura de la pantalla inicial
         if: always()

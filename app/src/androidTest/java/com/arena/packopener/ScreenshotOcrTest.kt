@@ -1,0 +1,61 @@
+package com.arena.packopener
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/** Real screenshots, processed through the same ML Kit pipeline as the service.
+ * Status and currency are masked in test fixtures; card geometry is unchanged. */
+@RunWith(AndroidJUnit4::class)
+class ScreenshotOcrTest {
+    private fun read(name: String): Pair<List<OcrItem>, Pair<Int, Int>> {
+        val assets = InstrumentationRegistry.getInstrumentation().context.assets
+        val original = assets.open(name).use { BitmapFactory.decodeStream(it) }
+        val width = 1080
+        val height = (width.toFloat() * original.height / original.width).toInt()
+        val image = Bitmap.createScaledBitmap(original, width, height, true)
+        if (image !== original) original.recycle()
+        val latch = CountDownLatch(1)
+        var result: List<OcrItem>? = null
+        OcrAnalyzer.analyzeForGame(image) { result = it; latch.countDown() }
+        check(latch.await(60, TimeUnit.SECONDS)) { "OCR timeout for $name" }
+        image.recycle()
+        return (result ?: emptyList()) to (width to height)
+    }
+
+    private fun brain() = BotBrain { BotBrain.BotConfig(0, false, 0, 0, 0, true, false) }.apply { reset(1000) }
+
+    @Test fun realScreenshots() {
+        val errors = mutableListOf<String>()
+        val samples = listOf(
+            Triple("pick_baines.jpg", listOf(83, 85, 87), "BAINES"),
+            Triple("pick_papin.jpg", listOf(85, 83, 89), "PAPIN"),
+            Triple("pick_bremer.jpg", listOf(86, 85, 85), "BREMER"),
+            Triple("pick_pato.jpg", listOf(85, 86, 83), "JURASEK"),
+            Triple("pick_torres.jpg", listOf(89, 85, 85), "TORRES")
+        )
+        for ((file, expected, _) in samples) {
+            val (items, size) = read(file)
+            val cards = PickParser.parse(items, size.first, size.second)
+            val scores = cards.map { it.rating }
+            if (scores != expected) errors.add("$file: expected $expected, actual $scores; cards=$cards; OCR=" + items.joinToString { "${it.text}@${it.rect}" })
+            val bot = brain()
+            bot.decide(items, size.first, size.second, 2000)
+            bot.decide(items, size.first, size.second, 3000)
+            val d = bot.decide(items, size.first, size.second, 4000)
+            if (d !is Decision.Tap || !d.label.startsWith("PICK")) errors.add("$file: no pick tap: $d")
+        }
+        for ((file, action) in listOf("pack_actions.jpg" to "SAVE ALL", "pack_skip.jpg" to "SKIP", "pack_next.jpg" to "NEXT PACK", "pick_next.jpg" to "NEXT PACK")) {
+            val (items, size) = read(file)
+            val d = brain().decide(items, size.first, size.second, 2000)
+            if (d !is Decision.Tap || d.label != action) errors.add("$file: expected $action, actual $d; OCR=" + items.joinToString { "${it.text}@${it.rect}" })
+        }
+        assertTrue(errors.joinToString("\n"), errors.isEmpty())
+    }
+}
