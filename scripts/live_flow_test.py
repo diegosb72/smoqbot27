@@ -90,15 +90,15 @@ for _ in range(8):
     nodes = list(dump().iter("node"))
     all_text = " | ".join(n.get("text", "") for n in nodes)
     full = next((n for n in nodes if n.get("text", "").lower() in ("entire screen", "pantalla completa", "toda la pantalla")), None)
-    if full:
+    if full is not None:
         click(full)
         continue
     button = next((n for n in nodes if n.get("text", "").lower() in ("start now", "comenzar ahora", "start sharing", "iniciar ahora", "share")), None)
-    if button:
+    if button is not None:
         click(button)
         break
     spinner = next((n for n in nodes if "single app" in n.get("text", "").lower() or "una aplicación" in n.get("text", "").lower()), None)
-    if spinner:
+    if spinner is not None:
         click(spinner)
         continue
     time.sleep(1)
