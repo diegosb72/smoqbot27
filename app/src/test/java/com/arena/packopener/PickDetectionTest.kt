@@ -59,7 +59,8 @@ class PickDetectionTest {
         val brain = BotBrain { config() }
         brain.reset(1000)
         assertTrue(brain.decide(pick(), 720, 1560, 2000) is Decision.None)
-        assertTrue(brain.decide(pick(), 720, 1560, 3000) is Decision.Tap)
+        assertTrue(brain.decide(pick(), 720, 1560, 3000) is Decision.None)
+        assertTrue(brain.decide(pick(), 720, 1560, 4000) is Decision.Tap)
         assertTrue(brain.decide(pick(), 720, 1560, 9000) is Decision.None)
         assertTrue(brain.decide(pick(), 720, 1560, 49000) is Decision.Stop)
     }
@@ -67,6 +68,62 @@ class PickDetectionTest {
         val brain = BotBrain { config(safe = true) }
         brain.reset(1000)
         assertTrue(brain.decide(pick(), 720, 1560, 2000) is Decision.None)
-        assertTrue(brain.decide(pick(), 720, 1560, 3000) is Decision.Notify)
+        assertTrue(brain.decide(pick(), 720, 1560, 3000) is Decision.None)
+        assertTrue(brain.decide(pick(), 720, 1560, 4000) is Decision.Notify)
+    }
+
+    @Test fun targetPausesBeforeChoosingAndRemainsLockedOnResume() {
+        val brain = BotBrain { config().copy(targetName = "Dembele", targetRating = 90) }
+        brain.reset(1000)
+        assertTrue(brain.decide(pick(), 720, 1560, 2000) is Decision.TargetFound)
+        brain.resumed(9000)
+        assertTrue(brain.decide(pick(), 720, 1560, 9000) is Decision.Notify)
+        assertTrue(brain.decide(emptyList(), 720, 1560, 10000) is Decision.Notify)
+    }
+    @Test fun targetWithUnknownRatingStillPauses() {
+        val brain = BotBrain { config().copy(targetName = "Dembele", targetRating = 90) }
+        brain.reset(1000)
+        assertTrue(brain.decide(pick().filterNot { it.text == "90" }, 720, 1560, 2000) is Decision.TargetFound)
+    }
+    @Test fun unknownNamePreventsSelectionWhenSearching() {
+        val brain = BotBrain { config().copy(targetName = "Ronaldo", targetRating = 94) }
+        brain.reset(1000)
+        val cards = pick().filterNot { it.text == "LITTLE" }
+        repeat(4) { assertTrue(brain.decide(cards, 720, 1560, 2000L + it * 1000) is Decision.Notify) }
+    }
+    @Test fun conflictingScoresAreNotChosen() {
+        val items = pick() + item("91", 105, 321)
+        val cards = PickParser.parse(items, 720, 1560)
+        assertNull(cards[0].rating)
+        assertNull(PickParser.choose(cards, emptyList()))
+    }
+    private fun pack(): List<OcrItem> {
+        val xs = listOf(55, 280, 510)
+        val ys = listOf(350, 620, 895)
+        return ys.flatMapIndexed { row, y -> xs.flatMapIndexed { col, x ->
+            val n = row * 3 + col
+            listOf(item(if (n == 0) "94" else "75", x, y),
+                item(if (n == 0) "RONALDO" else "PLAYERNAME", x + 20, y + 130))
+        } } + item("SAVE ALL", 500, 1180)
+    }
+    @Test fun targetInPackPausesBeforeSaveOrSell() {
+        val brain = BotBrain { config().copy(targetName = "Ronaldo", targetRating = 94) }
+        brain.reset(1000)
+        assertTrue(brain.decide(pack(), 720, 1560, 2000) is Decision.TargetFound)
+        brain.resumed(3000)
+        assertTrue(brain.decide(pack(), 720, 1560, 3000) is Decision.Notify)
+    }
+    @Test fun incompletePackDoesNotSellWhileSearching() {
+        val brain = BotBrain { config().copy(targetName = "Ronaldo", targetRating = 94) }
+        brain.reset(1000)
+        val unread = pack().filterNot { it.text == "RONALDO" }
+        assertTrue(brain.decide(unread, 720, 1560, 2000) is Decision.Notify)
+    }
+    @Test fun fullPackWithNoTargetWaitsForStableReadsBeforeSaving() {
+        val brain = BotBrain { config().copy(targetName = "Messi", targetRating = 99) }
+        brain.reset(1000)
+        assertTrue(brain.decide(pack(), 720, 1560, 2000) is Decision.None)
+        assertTrue(brain.decide(pack(), 720, 1560, 3000) is Decision.None)
+        assertTrue(brain.decide(pack(), 720, 1560, 4000) is Decision.Tap)
     }
 }

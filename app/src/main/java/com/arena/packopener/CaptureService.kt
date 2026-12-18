@@ -44,6 +44,7 @@ class CaptureService : Service() {
         const val EXTRA_RESULT_DATA = "rd"
         const val ACTION_STOP = "com.arena.packopener.STOP"
         const val CHANNEL_ID = "packbot"
+        const val ALERT_CHANNEL_ID = "packbot_player_alert"
 
         @Volatile
         var isRunning = false
@@ -86,7 +87,9 @@ class CaptureService : Service() {
                 maxMinutes = Prefs.maxMinutes,
                 autoPick = Prefs.autoPick,
                 pickSafeMode = Prefs.pickSafeMode,
-                priorityNames = Prefs.priorityNamesList()
+                priorityNames = Prefs.priorityNamesList(),
+                targetName = Prefs.targetName,
+                targetRating = Prefs.targetRating
             )
         }
     }
@@ -165,6 +168,7 @@ class CaptureService : Service() {
         overlay = OverlayController(this, object : OverlayController.Callbacks {
             override fun onTogglePause() {
                 active = !active
+                if (active) brain.resumed(System.currentTimeMillis())
                 overlay?.setPaused(!active)
                 setStatus(if (active) "Activo." else "Pausado.")
                 overlay?.setStatus(if (active) "Activo" else "Pausado")
@@ -223,7 +227,7 @@ class CaptureService : Service() {
             val sx = realW / sbmp.width.toFloat()
             val sy = realH / sbmp.height.toFloat()
 
-            OcrAnalyzer.analyze(sbmp) { raw ->
+            OcrAnalyzer.analyzeForGame(sbmp) { raw ->
                 try {
                     sbmp.recycle()
                 } catch (_: Throwable) {
@@ -292,7 +296,7 @@ class CaptureService : Service() {
                 val oy = (JRandom().nextInt(13) - 6).toFloat()
 
                 handler.postDelayed({
-                    if (!stopping) {
+                    if (!stopping && active) {
                         TapService.tap(d.x + ox, d.y + oy)
                         // TOQUE EXTRA 0,15 s después de SKIP/OK, en la zona del SKIP
                         // (lo antes posible, para no caer en la pantalla de resultados)
@@ -308,6 +312,15 @@ class CaptureService : Service() {
                 val info = d.text
                 setStatus(info)
                 overlay?.setStatus(info)
+                busy = false
+            }
+            is Decision.TargetFound -> {
+                active = false
+                overlay?.setPaused(true)
+                overlay?.setStatus("Jugador encontrado: elige tú")
+                setStatus(d.text)
+                updateNotification(d.text)
+                showPlayerAlert(d.text)
                 busy = false
             }
             is Decision.Stop -> stopEverything(d.reason)
@@ -329,6 +342,8 @@ class CaptureService : Service() {
      */
     private fun executePostActionTap() {
         if (stopping || !active) return
+        // While searching a target, never make a delayed blind tap.
+        if (Prefs.targetName.isNotBlank() && Prefs.targetRating in 40..99) return
         val items = lastItems
         if (items != null && items.isNotEmpty() && brain.hasBlockingLabels(items, realW, realH)) {
             setStatus("Toque extra cancelado (botón en pantalla)")
@@ -419,6 +434,9 @@ class CaptureService : Service() {
                 NotificationManager.IMPORTANCE_LOW
             )
             mgr.createNotificationChannel(ch)
+            val alert = NotificationChannel(ALERT_CHANNEL_ID, "Jugador encontrado", NotificationManager.IMPORTANCE_HIGH)
+            alert.description = "Aviso cuando aparece el jugador buscado"
+            mgr.createNotificationChannel(alert)
         }
     }
 
@@ -444,6 +462,24 @@ class CaptureService : Service() {
             .addAction(0, "DETENER", stop)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
+    }
+
+    private fun showPlayerAlert(text: String) {
+        val open = PendingIntent.getActivity(this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notif)
+            .setContentTitle("Jugador encontrado")
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+        try {
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(2, notification)
+        } catch (_: SecurityException) {
+            // Overlay remains paused even if notification permission was denied.
+        }
     }
 
     private fun updateNotification(text: String) {

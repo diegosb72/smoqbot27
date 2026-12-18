@@ -31,7 +31,7 @@ object PickParser {
             val y = item.rect.exactCenterY() / h
             x in r.ratingLeft..r.ratingRight && y <= r.ratingBottom
         }.mapNotNull { item -> rating(item.text)?.let { item to it } }
-        val score = ratings.minByOrNull { it.first.rect.top }?.second
+        val score = ratings.map { it.second }.distinct().singleOrNull()
         val names = zone.map { cleanName(it.text) }.filter { it.length >= 3 }
         val name = names.maxByOrNull { it.length }?.take(28) ?: ""
         val hasPosition = zone.any { item -> item.text.uppercase().split(Regex("[^A-Z]+" )).any { it in positions } }
@@ -41,6 +41,45 @@ object PickParser {
         if ((score == null && name.isEmpty()) || (!hasPosition && !hasStats && name.isEmpty())) return@mapNotNull null
         ScoredCard(name, score, zone.any { it.text.uppercase().split(Regex("[^A-Z]+" )).any { word -> word in setOf("NEW", "NUEVA", "NUEVO") } },
             Rect((r.left*w).toInt(), (r.top*h).toInt(), (r.right*w).toInt(), (r.bottom*h).toInt()))
+    }
+
+    /** Nine small cards in the pack-results grid. Missing OCR stays unknown. */
+    fun parsePack(items: List<OcrItem>, w: Int, h: Int): List<ScoredCard> {
+        val columns = listOf(.055f to .31f, .37f to .63f, .69f to .95f)
+        val rows = listOf(.21f to .34f, .385f to .515f, .56f to .69f)
+        return rows.flatMap { (top, bottom) -> columns.map { (left, right) ->
+            val zone = items.filter { it.rect.exactCenterX() / w in left..right && it.rect.exactCenterY() / h in top..bottom }
+            val scores = zone.filter { it.rect.exactCenterX() / w < left + .11f && it.rect.exactCenterY() / h < top + .05f }
+                .mapNotNull { rating(it.text) }.distinct()
+            // Names are on the bottom strip, not the position or NEW badge.
+            val name = zone.filter { it.rect.exactCenterY() / h > bottom - .045f }
+                .map { cleanName(it.text) }.filter { it.length >= 3 }.maxByOrNull { it.length } ?: ""
+            ScoredCard(name, scores.singleOrNull(), false,
+                Rect((left*w).toInt(), (top*h).toInt(), (right*w).toInt(), (bottom*h).toInt()))
+        } }
+    }
+
+    /** A possible match should pause, including an unread media, rather than risk choosing it. */
+    fun possibleTarget(card: ScoredCard, name: String, rating: Int): Boolean {
+        if (card.rating != null && card.rating != rating) return false
+        val candidate = normalize(card.name)
+        val target = normalize(name)
+        if (candidate.length < 3 || target.length < 3) return false
+        return (" $candidate ").contains(" $target ") ||
+            (candidate.length >= 5 && target.length >= 5 && editDistanceAtMostOne(candidate, target))
+    }
+
+    private fun editDistanceAtMostOne(a: String, b: String): Boolean {
+        if (kotlin.math.abs(a.length - b.length) > 1) return false
+        var i = 0; var j = 0; var differences = 0
+        while (i < a.length && j < b.length) {
+            if (a[i] == b[j]) { i++; j++ } else {
+                if (++differences > 1) return false
+                if (a.length >= b.length) i++
+                if (b.length >= a.length) j++
+            }
+        }
+        return differences + (a.length - i) + (b.length - j) <= 1
     }
 
     private fun rating(text: String): Int? {

@@ -71,6 +71,14 @@ object Prefs {
             sp.edit().putString("priority_players", v).apply()
         }
 
+    var targetName: String
+        get() = sp.getString("target_name", "") ?: ""
+        set(v) { sp.edit().putString("target_name", v).apply() }
+
+    var targetRating: Int
+        get() = sp.getInt("target_rating", 0)
+        set(v) { sp.edit().putInt("target_rating", v).apply() }
+
     fun priorityNamesList(): List<String> =
         priorityPlayers.split('\n', ',', ';').map { it.trim() }.filter { it.isNotEmpty() }
 }

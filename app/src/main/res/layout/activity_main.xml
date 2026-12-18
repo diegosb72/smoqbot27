@@ -167,6 +167,20 @@
         </LinearLayout>
 
         <LinearLayout style="@style/SectionCard">
+            <TextView style="@style/SectionTitle" android:layout_marginTop="0dp" android:text="Buscar jugador" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="Si aparece en un Player Pick o en el resultado de un sobre, el bot se pausa y te avisa. Selecciona tú la carta."
+                android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etTargetName" android:text="Nombre del jugador" />
+            <EditText android:id="@+id/etTargetName" style="@style/FieldInput" android:hint="Por ejemplo, Ronaldo" android:inputType="textPersonName" android:singleLine="true" />
+            <TextView style="@style/FieldLabel" android:labelFor="@id/etTargetRating" android:text="Media exacta" />
+            <EditText android:id="@+id/etTargetRating" style="@style/FieldInput" android:hint="Por ejemplo, 94" android:inputType="number" android:maxLength="2" android:singleLine="true" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:text="Deja ambos campos vacíos para desactivar la búsqueda. Activa las notificaciones para recibir el aviso."
+                android:textColor="@color/text_secondary" android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/SectionCard">
             <TextView style="@style/SectionTitle" android:layout_marginTop="0dp" android:text="Permisos" />
             <TextView
                 android:layout_width="match_parent"

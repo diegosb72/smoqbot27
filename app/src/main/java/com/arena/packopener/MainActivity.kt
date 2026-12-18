@@ -43,6 +43,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swAutoPick: Switch
     private lateinit var swPickSafe: Switch
     private lateinit var etPriorityPlayers: EditText
+    private lateinit var etTargetName: EditText
+    private lateinit var etTargetRating: EditText
 
     private val pulse = AlphaAnimation(1f, 0.35f).apply {
         duration = 900
@@ -100,6 +102,8 @@ class MainActivity : AppCompatActivity() {
         swAutoPick = findViewById(R.id.swAutoPick)
         swPickSafe = findViewById(R.id.swPickSafe)
         etPriorityPlayers = findViewById(R.id.etPriorityPlayers)
+        etTargetName = findViewById(R.id.etTargetName)
+        etTargetRating = findViewById(R.id.etTargetRating)
 
         // cargar ajustes
         when (Prefs.finalAction) {
@@ -118,6 +122,8 @@ class MainActivity : AppCompatActivity() {
         swAutoPick.isChecked = Prefs.autoPick
         swPickSafe.isChecked = Prefs.pickSafeMode
         etPriorityPlayers.setText(Prefs.priorityPlayers)
+        etTargetName.setText(Prefs.targetName)
+        etTargetRating.setText(if (Prefs.targetRating == 0) "" else Prefs.targetRating.toString())
 
         findViewById<Button>(R.id.btnPermAcc).setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -164,7 +170,7 @@ class MainActivity : AppCompatActivity() {
                     Intent(this, CaptureService::class.java).setAction(CaptureService.ACTION_STOP)
                 )
             } else {
-                saveSettings()
+                if (!saveSettings()) return@setOnClickListener
                 when {
                     !TapService.isRunning() -> {
                         Toast.makeText(
@@ -212,7 +218,17 @@ class MainActivity : AppCompatActivity() {
         super.onPause()
     }
 
-    private fun saveSettings() {
+    private fun saveSettings(): Boolean {
+        val targetName = etTargetName.text.toString().trim()
+        val targetRatingText = etTargetRating.text.toString().trim()
+        val targetRating = targetRatingText.toIntOrNull()
+        if ((targetName.isNotEmpty() || targetRatingText.isNotEmpty()) &&
+            (targetName.length < 3 || targetRating == null || targetRating !in 40..99)) {
+            Toast.makeText(this, "Escribe un nombre de al menos 3 letras y una media entre 40 y 99, o deja ambos campos vacíos", Toast.LENGTH_LONG).show()
+            return false
+        }
+        Prefs.targetName = targetName
+        Prefs.targetRating = targetRating ?: 0
         Prefs.finalAction = when (rgFinalAction.checkedRadioButtonId) {
             R.id.rbSellAll -> Prefs.ACTION_SELL_ALL
             R.id.rbSellDupes -> Prefs.ACTION_SELL_DUPES
@@ -230,6 +246,7 @@ class MainActivity : AppCompatActivity() {
         Prefs.autoPick = swAutoPick.isChecked
         Prefs.pickSafeMode = swPickSafe.isChecked
         Prefs.priorityPlayers = etPriorityPlayers.text.toString()
+        return true
     }
 
     private fun hasNotifPermission(): Boolean {

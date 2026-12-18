@@ -86,6 +86,12 @@ node = seek("swAutoPick")
 if node.get("checked") != "true":
     click(node)
 assert seek("swAutoPick").get("checked") == "true", "No se activó AutoPick"
+click(seek("etTargetName"))
+adb("shell", "input", "text", "Ronaldo")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+click(seek("etTargetRating"))
+adb("shell", "input", "text", "94")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
 assert seek("btnPermAcc").get("clickable") == "true", "El permiso de accesibilidad no está disponible"
 assert seek("btnPermOverlay").get("clickable") == "true", "El permiso de superposición no está disponible"
 
@@ -101,4 +107,6 @@ adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 time.sleep(2)
 assert seek("rbSellDupes").get("checked") == "true", "No se guardó la acción final"
 assert seek("swAutoPick").get("checked") == "true", "No se guardó AutoPick"
+assert seek("etTargetName").get("text") == "Ronaldo", "No se guardó el nombre buscado"
+assert seek("etTargetRating").get("text") == "94", "No se guardó la media buscada"
 print("OK: arranque, imagen y controles visibles; ajustes guardados tras reiniciar")

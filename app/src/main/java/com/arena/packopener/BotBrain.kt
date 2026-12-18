@@ -12,6 +12,7 @@ sealed class Decision {
     data class Tap(val x: Float, val y: Float, val label: String) : Decision()
     object None : Decision()
     data class Notify(val text: String) : Decision()
+    data class TargetFound(val text: String) : Decision()
     data class Stop(val reason: String) : Decision()
 }
 
@@ -40,7 +41,9 @@ class BotBrain(private val cfg: () -> BotConfig) {
         val maxMinutes: Int,
         val autoPick: Boolean = false,
         val pickSafeMode: Boolean = true,
-        val priorityNames: List<String> = emptyList()
+        val priorityNames: List<String> = emptyList(),
+        val targetName: String = "",
+        val targetRating: Int = 0
     )
 
     var packsDone = 0
@@ -64,6 +67,9 @@ class BotBrain(private val cfg: () -> BotConfig) {
     private var pickSignature: String? = null
     private var pickFrames = 0
     private var pickSelected = false
+    private var targetLock: String? = null
+    private var packSignature: String? = null
+    private var packFrames = 0
 
     fun reset(now: Long) {
         packsDone = 0
@@ -79,6 +85,15 @@ class BotBrain(private val cfg: () -> BotConfig) {
         pickSignature = null
         pickFrames = 0
         pickSelected = false
+        targetLock = null
+        packSignature = null
+        packFrames = 0
+    }
+
+    fun resumed(now: Long) {
+        lastProgressAt = now
+        pickFrames = 0
+        packFrames = 0
     }
 
     /** Lee el contador de monedas (número grande en la parte superior de la pantalla). */
@@ -101,6 +116,18 @@ class BotBrain(private val cfg: () -> BotConfig) {
         // ---------- 0) pantalla "buscar jugador" -> PARAR sin tocar nada ----------
         if (PickParser.isSearchScreen(items)) {
             return Decision.Stop("Pantalla «buscar jugador» — parado sin seleccionar")
+        }
+
+        // A found target remains protected even if the user resumes while the
+        // same screen is still visible. Only a recognizable next screen clears it.
+        if (targetLock != null) {
+            val next = if (targetLock == "pick")
+                find(items, listOf("NEXT PACK", "MY CARDS", "MIS CARTAS"), false, w, h)
+            else
+                find(items, listOf("NEXT PACK", "OPEN PACK", "BUY PACK", "SKIP", "SALTAR"), false, w, h)
+            if (next == null) return Decision.Notify("Jugador encontrado: selecciona o continúa manualmente")
+            targetLock = null
+            lastProgressAt = now
         }
 
         // ---------- condiciones de parada ("tú decides cuándo parar") ----------
@@ -130,6 +157,18 @@ class BotBrain(private val cfg: () -> BotConfig) {
         if (cards.size == 3) {
             skipTapAt = 0L
             okTapAt = 0L
+            if (c.targetName.isNotBlank() && c.targetRating in 40..99) {
+                val target = cards.firstOrNull { PickParser.possibleTarget(it, c.targetName, c.targetRating) }
+                if (target != null) {
+                    targetLock = "pick"
+                    return Decision.TargetFound("Posible jugador encontrado: ${c.targetName} ${c.targetRating}. Elige tú la carta.")
+                }
+                if (cards.any { it.name.length < 3 || it.rating == null }) {
+                    pickSignature = null
+                    pickFrames = 0
+                    return Decision.Notify("Búsqueda activa: esperando nombres y medias de las tres cartas")
+                }
+            }
             if (pickSelected) {
                 // Never tap again while the same selection screen remains visible.
                 return Decision.None
@@ -141,12 +180,12 @@ class BotBrain(private val cfg: () -> BotConfig) {
                 pickFrames = 0
                 return Decision.Notify("No se leen las tres medias; esperando una lectura mejor")
             }
-            val signature = cards.joinToString("|") { "${it.rating}:${it.isNew}" } + ":" + cards.indexOf(chosen)
+            val signature = cards.joinToString("|") { "${it.rating}:${it.isNew}:" + if (c.targetName.isNotBlank()) it.name else "" } + ":" + cards.indexOf(chosen)
             if (signature == pickSignature) pickFrames++ else {
                 pickSignature = signature
                 pickFrames = 1
             }
-            if (pickFrames < 2) return Decision.None
+            if (pickFrames < 3) return Decision.None
             val desc = "${chosen.name.ifEmpty { "carta" }} (${chosen.rating}" +
                 (if (chosen.isNew) ", NUEVA" else "") + ")"
             if (c.pickSafeMode) return Decision.Notify("Player Pick (solo aviso): $desc")
@@ -193,6 +232,21 @@ class BotBrain(private val cfg: () -> BotConfig) {
         val sellDup = find(items, listOf("SELL DUPLICATES", "VENDER DUPLICADOS"), false, w, h)
         val saveAll = find(items, listOf("SAVE ALL", "GUARDAR TODO"), false, w, h)
         if (sellAll != null || sellDup != null || saveAll != null) {
+            if (c.targetName.isNotBlank() && c.targetRating in 40..99) {
+                val pack = PickParser.parsePack(items, w, h)
+                if (pack.any { PickParser.possibleTarget(it, c.targetName, c.targetRating) }) {
+                    targetLock = "pack"
+                    return Decision.TargetFound("Posible jugador encontrado: ${c.targetName} ${c.targetRating}. Revisa el sobre tú.")
+                }
+                if (pack.any { it.rating == null || it.name.length < 3 }) {
+                    packSignature = null
+                    packFrames = 0
+                    return Decision.Notify("Búsqueda activa: no se leen todas las cartas del sobre")
+                }
+                val signature = pack.joinToString("|") { "${it.name}:${it.rating}" }
+                if (packSignature == signature) packFrames++ else { packSignature = signature; packFrames = 1 }
+                if (packFrames < 3) return Decision.None
+            }
             val chosen = when (c.finalAction) {
                 Prefs.ACTION_SELL_ALL -> sellAll ?: saveAll ?: sellDup
                 Prefs.ACTION_SELL_DUPES -> sellDup ?: saveAll ?: sellAll
@@ -224,6 +278,7 @@ class BotBrain(private val cfg: () -> BotConfig) {
         // Un único intento, entre 3 y 8 s después del SKIP/OK, y solo cuando
         // no hay ningún botón en pantalla (en la de resultados se ven
         // SAVE ALL/SELL… y esto NUNCA se dispara).
+        if ((c.targetName.isNotBlank() && c.targetRating in 40..99) || cards.size >= 2) return Decision.None
         val lastAct = maxOf(skipTapAt, okTapAt)
         if (lastAct > 0) {
             val since = now - lastAct

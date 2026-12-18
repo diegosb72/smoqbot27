@@ -11,8 +11,8 @@ android {
         applicationId = "com.arena.packopener"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "2.5"
+        versionCode = 16
+        versionName = "2.6"
     }
 
     buildTypes {
