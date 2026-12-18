@@ -117,13 +117,24 @@ class OverlayController(private val ctx: Context, private val cb: Callbacks) {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = (24 * density).toInt()
-            y = (140 * density).toInt()
+            // Keep the default panel above the cards. It can still be dragged.
+            y = 0
         }
         params = p
 
         makeDraggable(lay, handle)
         wm.addView(lay, p)
         root = lay
+    }
+
+    /** Temporarily get out of the way of capture and accessibility taps. */
+    fun setTemporarilyHidden(hidden: Boolean) {
+        val view = root ?: return
+        val p = params ?: return
+        view.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        p.flags = if (hidden) p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            else p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        try { wm.updateViewLayout(view, p) } catch (_: IllegalArgumentException) { }
     }
 
     fun setStatus(text: String) {

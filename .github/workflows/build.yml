@@ -70,6 +70,7 @@ jobs:
             adb shell am instrument -w com.arena.packopener.test/androidx.test.runner.AndroidJUnitRunner | tee ocr-test.log
             grep -q 'OK (' ocr-test.log || { sed -n '1,100p' ocr-test.log | awk '{printf "%s%%0A", $0} END {print ""}' | while IFS= read -r line; do echo "::error::$line"; done; exit 1; }
             python3 scripts/smoke_test.py
+            python3 scripts/live_flow_test.py
       - name: Guardar captura de la pantalla inicial
         if: always()
         uses: actions/upload-artifact@v4

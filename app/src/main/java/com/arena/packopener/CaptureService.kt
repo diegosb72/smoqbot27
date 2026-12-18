@@ -78,6 +78,7 @@ class CaptureService : Service() {
     override fun onCreate() {
         super.onCreate()
         isRunning = true
+        Prefs.init(this)
         brain = BotBrain {
             BotBrain.BotConfig(
                 finalAction = Prefs.finalAction,
@@ -202,14 +203,26 @@ class CaptureService : Service() {
     }
 
     private fun captureOnce() {
-        val reader = imageReader ?: return
-        val image = try {
-            reader.acquireLatestImage()
-        } catch (t: Throwable) {
-            null
-        } ?: return
-
+        // The floating control is part of the captured display and can cover a
+        // rating or name. Hide it for a frame before taking each screenshot.
         busy = true
+        overlay?.setTemporarilyHidden(true)
+        handler.postDelayed({ readFrame() }, 150)
+    }
+
+    private fun readFrame() {
+        if (stopping || !active) {
+            overlay?.setTemporarilyHidden(false)
+            busy = false
+            return
+        }
+        val reader = imageReader
+        val image = try { reader?.acquireLatestImage() } catch (_: Throwable) { null }
+        overlay?.setTemporarilyHidden(false)
+        if (image == null) {
+            busy = false
+            return
+        }
         var tmp: Bitmap? = null
         var scaled: Bitmap? = null
         try {
@@ -297,7 +310,16 @@ class CaptureService : Service() {
 
                 handler.postDelayed({
                     if (!stopping && active) {
-                        TapService.tap(d.x + ox, d.y + oy)
+                        // A panel dragged over a card/button must not intercept
+                        // the accessibility gesture itself.
+                        overlay?.setTemporarilyHidden(true)
+                        handler.postDelayed({ overlay?.setTemporarilyHidden(false) }, 180)
+                        val accepted = TapService.tap(d.x + ox, d.y + oy)
+                        if (!accepted) {
+                            overlay?.setTemporarilyHidden(false)
+                            stopEverything("No se pudo enviar el toque; revisa accesibilidad")
+                            return@postDelayed
+                        }
                         // TOQUE EXTRA 0,15 s después de SKIP/OK, en la zona del SKIP
                         // (lo antes posible, para no caer en la pantalla de resultados)
                         if (isSkipOrOk(label)) {
