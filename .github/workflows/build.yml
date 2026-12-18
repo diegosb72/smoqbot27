@@ -2,11 +2,6 @@ name: Build APK
 
 on:
   workflow_dispatch:
-    inputs:
-      transfer_apk:
-        description: Transferir temporalmente el APK probado a esta rama
-        type: boolean
-        default: false
   pull_request:
   push:
     branches: [main]
@@ -17,7 +12,6 @@ permissions:
 
 jobs:
   build:
-    if: ${{ github.event.inputs.transfer_apk != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -98,30 +92,3 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: apk/*.apk
-
-  transfer-apk:
-    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.transfer_apk == 'true' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: arena/3edee3a9-smoqbot27
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: 50405921221
-          name: PackOpener-debug-apk
-          path: transfer-apk
-      - name: Preparar APK para transferencia
-        run: |
-          set -euo pipefail
-          cp transfer-apk/app-debug.apk releases/PackOpener-Smoq27-v2.8-debug.apk
-          sha256sum releases/PackOpener-Smoq27-v2.8-debug.apk
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f releases/PackOpener-Smoq27-v2.8-debug.apk
-          git commit -m 'Temporarily stage v2.8 APK for Drive transfer'
-          git push origin HEAD:arena/3edee3a9-smoqbot27
