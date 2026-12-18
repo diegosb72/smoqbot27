@@ -50,11 +50,29 @@ class ScreenshotOcrTest {
             bot.decide(items, size.first, size.second, 3000)
             val d = bot.decide(items, size.first, size.second, 4000)
             if (d !is Decision.Tap || !d.label.startsWith("PICK")) errors.add("$file: no pick tap: $d")
+            else {
+                val highestIndex = expected.indexOf(expected.maxOrNull())
+                if (!cards[highestIndex].box.contains(d.x.toInt(), d.y.toInt())) errors.add("$file: tapped the wrong card: $d")
+            }
+            if (file == "pick_bremer.jpg") {
+                val search = BotBrain { BotBrain.BotConfig(0, false, 0, 0, 0, true, false, targetName = "Bremer", targetRating = 86) }.apply { reset(1000) }
+                val found = search.decide(items, size.first, size.second, 2000)
+                if (found !is Decision.TargetFound) errors.add("$file: expected Bremer search alert, got $found; cards=$cards")
+            }
         }
         for ((file, action) in listOf("pack_actions.jpg" to "SAVE ALL", "pack_skip.jpg" to "SKIP", "pack_next.jpg" to "NEXT PACK", "pick_next.jpg" to "NEXT PACK")) {
             val (items, size) = read(file)
             val d = brain().decide(items, size.first, size.second, 2000)
             if (d !is Decision.Tap || d.label != action) errors.add("$file: expected $action, actual $d; OCR=" + items.joinToString { "${it.text}@${it.rect}" })
+            if (file == "pack_actions.jpg") {
+                val pack = PickParser.parsePack(items, size.first, size.second)
+                val scores = pack.map { it.rating }
+                val expected = listOf(85, 77, 75, 72, 71, 68, 67, 66, 65)
+                if (scores != expected) errors.add("$file: pack scores expected $expected, got $scores; cards=$pack")
+                val search = BotBrain { BotBrain.BotConfig(0, false, 0, 0, 0, true, false, targetName = "Martinez", targetRating = 85) }.apply { reset(1000) }
+                val found = search.decide(items, size.first, size.second, 2000)
+                if (found !is Decision.TargetFound) errors.add("$file: expected Martinez search alert, got $found; cards=$pack")
+            }
         }
         assertTrue(errors.joinToString("\n"), errors.isEmpty())
     }
