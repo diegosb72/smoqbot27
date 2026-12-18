@@ -61,6 +61,9 @@ class BotBrain(private val cfg: () -> BotConfig) {
 
     // último toque de PICK (para no volver a tocar la misma carta)
     private var lastPickAt = 0L
+    private var pickSignature: String? = null
+    private var pickFrames = 0
+    private var pickSelected = false
 
     fun reset(now: Long) {
         packsDone = 0
@@ -73,6 +76,9 @@ class BotBrain(private val cfg: () -> BotConfig) {
         advanceTries = 0
         skipZone = null
         lastPickAt = 0L
+        pickSignature = null
+        pickFrames = 0
+        pickSelected = false
     }
 
     /** Lee el contador de monedas (número grande en la parte superior de la pantalla). */
@@ -117,59 +123,43 @@ class BotBrain(private val cfg: () -> BotConfig) {
         // anti doble toque
         if (now - lastTapAt < 700) return Decision.None
 
-        // ---------- 0.5) AUTOPICK: elegir 1 de 3 cartas ----------
-        // Flujo: tocar la carta UNA vez y luego NEXT PACK. Margen anti-repetición
-        // de 2 s para no tocar la misma carta dos veces (abriría su información).
-        // Pantallas de resultado nunca son picks: "SELL" solo cuenta con dígitos
-        // (p.ej. "SELL (140,000)") o con ALL/DUPLICATES — nombres tipo "SELLÉS"
-        // no disparan.
-        val isResultScreen = items.any {
-            val t = it.text.uppercase()
-            t.contains("MY CARDS") || t.contains("NEXT PACK") || t.contains("SAVE ALL") ||
-                t.contains("SELL ALL") || t.contains("SELL DUPLICAT") ||
-                (t.contains("SELL") && t.any { ch -> ch.isDigit() })
-        }
-        if (c.autoPick && !isResultScreen) {
-            val cards = PickParser.parse(items, w, h)
-            if (cards.size >= 2) {
-                if (now - lastPickAt > 2_000) {
-                    val chosen = PickParser.choose(cards, c.priorityNames)
-                    if (chosen != null) {
-                        val desc = "${chosen.name.ifEmpty { "carta" }} (${chosen.rating}" +
-                            (if (chosen.isNew) ", NUEVA" else "") + ")"
-                        return if (c.pickSafeMode) {
-                            lastProgressAt = now
-                            Decision.Notify("PICK (solo aviso): $desc")
-                        } else {
-                            val (tx, ty) = PickParser.tapPoint(chosen)
-                            val x = tx.toInt()
-                            val y = ty.toInt()
-                            lastPickAt = now
-                            skipTapAt = 0L
-                            okTapAt = 0L
-                            tap(Hit(Rect(x - 20, y - 20, x + 20, y + 20), "PICK $desc"), now)
-                        }
-                    }
-                }
-            } else if (cards.size < 2 && now - lastProgressAt > 20_000) {
-                // Anti-bloqueo: nada reconocible en 20 s con AutoPick activo.
-                // En modo seguro se avisa; si no, se toca la carta de abajo
-                // (centro del triángulo) para recuperar el flujo.
-                lastProgressAt = now
-                if (c.pickSafeMode) {
-                    return Decision.Notify("Atascado: no veo bien las cartas")
-                }
-                lastPickAt = now
-                skipTapAt = 0L
-                okTapAt = 0L
-                val x = (w * 0.5f).toInt()
-                val y = (h * 0.565f).toInt()
-                return tap(Hit(Rect(x - 20, y - 20, x + 20, y + 20), "PICK recuperación"), now)
+        // Explicit game controls always win over card-shaped OCR text. In
+        // particular the bonus popup and a pack's 3x3 results are not picks.
+        val ordinaryScreen = find(items, listOf("SKIP", "SALTAR", "OMITIR", "BONUS", "MY CARDS", "GO TO CARDS", "MIS CARTAS", "IR A CARTAS", "NEXT PACK", "SIGUIENTE", "SAVE ALL", "GUARDAR TODO", "SELL ALL", "VENDER TODO", "SELL DUPLICATES", "VENDER DUPLICADOS", "OPEN PACK", "BUY PACK", "COMPRAR", "ABRIR"), false, w, h) != null
+        val cards = if (ordinaryScreen) emptyList() else PickParser.parse(items, w, h)
+        if (cards.size == 3) {
+            skipTapAt = 0L
+            okTapAt = 0L
+            if (pickSelected) {
+                // Never tap again while the same selection screen remains visible.
+                return Decision.None
             }
-        } else if (!c.autoPick && !isResultScreen && PickParser.parse(items, w, h).size >= 2) {
-            // pantalla de elección con AutoPick apagado: avisar en vez de bloquearse
-            lastProgressAt = now
-            return Decision.Notify("Pantalla de elección: activa AutoPick para avanzar")
+            if (!c.autoPick) return Decision.Notify("Player Pick detectado: activa AutoPick para elegir")
+            val chosen = PickParser.choose(cards, c.priorityNames)
+            if (chosen == null) {
+                pickSignature = null
+                pickFrames = 0
+                return Decision.Notify("No se leen las tres medias; esperando una lectura mejor")
+            }
+            val signature = cards.joinToString("|") { "${it.rating}:${it.isNew}" } + ":" + cards.indexOf(chosen)
+            if (signature == pickSignature) pickFrames++ else {
+                pickSignature = signature
+                pickFrames = 1
+            }
+            if (pickFrames < 2) return Decision.None
+            val desc = "${chosen.name.ifEmpty { "carta" }} (${chosen.rating}" +
+                (if (chosen.isNew) ", NUEVA" else "") + ")"
+            if (c.pickSafeMode) return Decision.Notify("Player Pick (solo aviso): $desc")
+            val (x, y) = PickParser.tapPoint(chosen)
+            lastPickAt = now
+            pickSelected = true
+            return tap(Hit(Rect(x.toInt()-20, y.toInt()-20, x.toInt()+20, y.toInt()+20), "PICK $desc"), now)
+        }
+        // Let the selection animation finish before allowing another pick.
+        if (!pickSelected || ordinaryScreen) {
+            pickSelected = false
+            pickSignature = null
+            pickFrames = 0
         }
 
         // ---------- 1) saltar animaciones ----------

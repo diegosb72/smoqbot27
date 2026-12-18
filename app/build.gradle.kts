@@ -11,8 +11,8 @@ android {
         applicationId = "com.arena.packopener"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
-        versionName = "2.4"
+        versionCode = 15
+        versionName = "2.5"
     }
 
     buildTypes {
@@ -36,6 +36,8 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13.2")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     // OCR offline (modelo incluido en el APK)

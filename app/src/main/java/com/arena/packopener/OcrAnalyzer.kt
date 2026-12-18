@@ -28,6 +28,13 @@ object OcrAnalyzer {
                             val t = line.text.trim()
                             if (t.isNotEmpty()) {
                                 items.add(OcrItem(t.uppercase(), line.boundingBox ?: Rect(0, 0, 1, 1)))
+                                // ML Kit can join a score with other text in a line;
+                                // keep word boxes as well for precise card scoring.
+                                for (element in line.elements) {
+                                    val box = element.boundingBox ?: continue
+                                    val word = element.text.trim()
+                                    if (word.isNotEmpty()) items.add(OcrItem(word.uppercase(), box))
+                                }
                             }
                         }
                     }

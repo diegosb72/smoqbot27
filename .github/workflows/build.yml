@@ -22,7 +22,7 @@ jobs:
       - name: Compilar APK de pruebas
         run: |
           set -o pipefail
-          ./gradlew --no-daemon assembleDebug 2>&1 | tee gradle-build.log || {
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug 2>&1 | tee gradle-build.log || {
             tail -40 gradle-build.log | while IFS= read -r line; do echo "::error::$line"; done
             exit 1
           }

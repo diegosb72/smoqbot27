@@ -212,7 +212,7 @@ class CaptureService : Service() {
             tmp = imageToBitmap(image)
             image.close()
 
-            val targetW = 720
+            val targetW = 1080
             val targetH = (targetW.toFloat() * tmp.height / tmp.width).toInt().coerceAtLeast(1)
             scaled = Bitmap.createScaledBitmap(tmp, targetW, targetH, true)
             if (scaled !== tmp) {

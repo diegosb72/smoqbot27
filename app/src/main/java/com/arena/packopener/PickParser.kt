@@ -1,176 +1,82 @@
 package com.arena.packopener
 
 import android.graphics.Rect
-import android.util.Log
+import java.text.Normalizer
 
-/**
- * Parser de la pantalla "elige 1 de 3 cartas" (triángulo: 2 arriba + 1 abajo),
- * calibrado con capturas reales del juego (720x1560), con zonas AMPLIADAS para
- * que las cartas con diseño especial (héroes, iconos, especiales — p.ej.
- * GUARÍN) también se lean aunque el número o el nombre cambien de sitio.
- *
- * Robustez anti-fallos (v2.2):
- *  - La valoración se busca con regex dentro de CUALQUIER texto de la zona:
- *    bloques fusionados tipo "GUARÍN 89" o "89 ST" también valen.
- *  - Si la zona base falla, se reintenta con una zona agrandada.
- *  - Devuelve 0..3 cartas: hacen falta 2+ para considerar pick (la pantalla de
- *    resultado con 1 sola carta nunca cuenta).
- */
+/** Analysis of the three-card triangle. Coordinates are relative to the full capture. */
 object PickParser {
+    data class ScoredCard(val name: String, val rating: Int?, val isNew: Boolean, val box: Rect)
 
-    private const val TAG = "PickParser"
+    private val positions = setOf("ST", "LW", "RW", "CF", "CAM", "CM", "CDM", "LM", "RM", "CB", "LB", "RB", "LWB", "RWB", "GK", "POR")
+    private val stats = setOf("PAC", "SHO", "PAS", "DRI", "DEF", "PHY", "DIV", "HAN", "KIC", "REF", "SPE", "POS")
+    private val noise = positions + stats + setOf("NEW", "NUEVA", "NUEVO", "SELECT", "SELECCIONAR", "ELEGIR", "HERO", "HEROE", "ICON", "ICONO", "LEGEND", "LEYENDA", "TOTY", "TOTS", "SPECIAL", "ESPECIAL", "PLAYER", "PICK", "ELIGE", "CHOOSE", "CARTA", "CARD")
 
-    data class ScoredCard(
-        val name: String,
-        val rating: Int,
-        val isNew: Boolean,
-        val box: Rect
+    private data class Region(val left: Float, val top: Float, val right: Float, val bottom: Float,
+                              val ratingLeft: Float, val ratingRight: Float, val ratingBottom: Float)
+    // Screen geometry measured from the in-game triangle, not the 3x3 pack results.
+    private val regions = listOf(
+        Region(.10f, .17f, .43f, .36f, .11f, .24f, .255f),
+        Region(.55f, .17f, .88f, .36f, .56f, .69f, .255f),
+        Region(.33f, .52f, .66f, .72f, .34f, .48f, .61f)
     )
 
-    private val statWords = setOf(
-        "PAC", "SHO", "PAS", "DRI", "DEF", "PHY",
-        "DIV", "HAN", "KIC", "REF", "SPE", "POS"
-    )
-
-    private val noiseWords = setOf(
-        "NEW", "NUEVA", "NUEVO", "SELECT", "SELECCIONAR", "ELEGIR",
-        "ST", "LW", "RW", "CF", "CAM", "CM", "CDM", "LM", "RM",
-        "CB", "LB", "RB", "LWB", "RWB", "GK", "POR",
-        "HERO", "HEROE", "ICON", "ICONO", "LEGEND", "LEYENDA",
-        "TOTY", "TOTS", "SPECIAL", "ESPECIAL", "PLAYER", "PICK",
-        "ELIGE", "CHOOSE", "CARTA", "CARD"
-    )
-
-    fun parse(items: List<OcrItem>, w: Int, h: Int): List<ScoredCard> {
-        if (items.isEmpty()) return emptyList()
-
-        // Zonas base (calibradas) y zonas ampliadas de reintento. El corte
-        // vertical sigue en 0.50 para no mezclar las dos cartas de arriba.
-        val base = listOf(
-            floatArrayOf(0.05f, 0.11f, 0.50f, 0.44f),   // arriba-izq
-            floatArrayOf(0.50f, 0.11f, 0.95f, 0.44f),   // arriba-der
-            floatArrayOf(0.18f, 0.44f, 0.82f, 0.80f)    // abajo-centro
-        )
-        val wide = listOf(
-            floatArrayOf(0.02f, 0.05f, 0.50f, 0.44f),
-            floatArrayOf(0.50f, 0.05f, 0.98f, 0.44f),
-            floatArrayOf(0.12f, 0.44f, 0.88f, 0.86f)
-        )
-
-        return base.indices.mapNotNull { i ->
-            val b = base[i]
-            cardFromRoi(items, b[0] * w, b[1] * h, b[2] * w, b[3] * h)
-                ?: wide[i].let { f ->
-                    cardFromRoi(items, f[0] * w, f[1] * h, f[2] * w, f[3] * h)
-                }
+    fun parse(items: List<OcrItem>, w: Int, h: Int): List<ScoredCard> = regions.mapNotNull { r ->
+        val zone = items.filter { item ->
+            val x = item.rect.exactCenterX() / w
+            val y = item.rect.exactCenterY() / h
+            x in r.left..r.right && y in r.top..r.bottom
         }
+        val ratings = zone.filter { item ->
+            val x = item.rect.exactCenterX() / w
+            val y = item.rect.exactCenterY() / h
+            x in r.ratingLeft..r.ratingRight && y <= r.ratingBottom
+        }.mapNotNull { item -> rating(item.text)?.let { item to it } }
+        val score = ratings.minByOrNull { it.first.rect.top }?.second
+        val names = zone.map { cleanName(it.text) }.filter { it.length >= 3 }
+        val name = names.maxByOrNull { it.length }?.take(28) ?: ""
+        val hasPosition = zone.any { item -> item.text.uppercase().split(Regex("[^A-Z]+" )).any { it in positions } }
+        val hasStats = zone.any { item -> item.text.uppercase().split(Regex("[^A-Z]+" )).any { it in stats } }
+        // A bare number is not a card. In particular pack animations have stats
+        // and overlays too; the caller requires evidence in all three regions.
+        if ((score == null && name.isEmpty()) || (!hasPosition && !hasStats && name.isEmpty())) return@mapNotNull null
+        ScoredCard(name, score, zone.any { it.text.uppercase().split(Regex("[^A-Z]+" )).any { word -> word in setOf("NEW", "NUEVA", "NUEVO") } },
+            Rect((r.left*w).toInt(), (r.top*h).toInt(), (r.right*w).toInt(), (r.bottom*h).toInt()))
     }
 
-    private fun cardFromRoi(
-        items: List<OcrItem>,
-        x1: Float, y1: Float, x2: Float, y2: Float
-    ): ScoredCard? {
-        val zone = items.filter {
-            val c = it.rect.exactCenterX()
-            val cy = it.rect.exactCenterY()
-            c in x1..x2 && cy in y1..y2
-        }
-        if (zone.isEmpty()) return null
-
-        // Valoración: números sueltos en cualquier texto de la zona (bloques
-        // fusionados tipo "GUARÍN 89" o "89 ST" cuentan). Se toma el que esté
-        // MÁS ARRIBA en la carta (el número grande), siempre que valga 20..99.
-        val ratingItem = zone
-            .flatMap { z ->
-                Regex("""\d{1,3}""").findAll(z.text)
-                    .map { m -> m.value.toInt() to z.rect.top }
-                    .toList()
-            }
-            .filter { (v, _) -> v in 20..99 }
-            .minByOrNull { (_, top) -> top }
-            ?.first ?: return null   // sin valoración no es una carta
-
-        val isNew = zone.any {
-            val t = it.text.uppercase()
-            t.contains("NEW") || t.contains("NUEVA")
-        }
-
-        // Nombre: el texto largo de la zona, limpiado de números y ruido.
-        val name = zone.map { cleanName(it.text) }
-            .filter { it.length >= 3 }
-            .maxByOrNull { it.length }
-            ?.take(28) ?: ""
-
-        val box = Rect(
-            zone.minOf { it.rect.left },
-            zone.minOf { it.rect.top },
-            zone.maxOf { it.rect.right },
-            zone.maxOf { it.rect.bottom }
-        )
-        val card = ScoredCard(name, ratingItem, isNew, box)
-        Log.d(TAG, "card: $card")
-        return card
+    private fun rating(text: String): Int? {
+        // Only an isolated 2-character score (optionally followed by a position).
+        // Never extract numbers from long counters, player stats, or names.
+        val match = Regex("^\\s*([0-9OISB]{2})(?:\\s+(?:ST|LW|RW|CF|CAM|CM|CDM|LM|RM|CB|LB|RB|GK|POR))?\\s*$").matchEntire(text.uppercase()) ?: return null
+        return match.groupValues[1].map { when (it) { 'O' -> '0'; 'I' -> '1'; 'S' -> '5'; 'B' -> '8'; else -> it } }.joinToString("").toIntOrNull()?.takeIf { it in 40..99 }
     }
 
-    private fun cleanName(raw: String): String {
-        var t = raw.uppercase()
-            .replace(Regex("""\d+"""), " ")
-            .replace(Regex("""[^\p{L} ]"""), " ")
-            .replace(Regex("""\s+"""), " ")
-            .trim()
-        t = t.split(" ").filter { w -> w !in noiseWords && w !in statWords }.joinToString(" ")
-        return t.trim()
-    }
+    private fun cleanName(raw: String): String = raw.uppercase()
+        .replace(Regex("[^\\p{L} ]"), " ")
+        .split(Regex("\\s+"))
+        .filter { it.length >= 2 && it !in noise }
+        .joinToString(" ").trim()
 
-    /**
-     * Punto seguro de toque de una carta: centro horizontal, 35% del alto de la
-     * carta (zona del nombre, por encima de estadísticas y de cualquier botón).
-     */
-    fun tapPoint(card: ScoredCard): Pair<Float, Float> {
-        val cx = card.box.exactCenterX()
-        val cy = card.box.top + card.box.height() * 0.35f
-        return cx to cy
-    }
+    fun tapPoint(card: ScoredCard): Pair<Float, Float> = card.box.exactCenterX() to card.box.exactCenterY()
 
-    /** Buscar jugador (Subir captura / Quitar): NO tocar nada, avisar al usuario. */
     fun isSearchScreen(items: List<OcrItem>): Boolean {
         val all = items.joinToString(" ") { it.text.uppercase() }
-        return all.contains("BUSCAR") || all.contains("SEARCH") ||
-            all.contains("SUBIR") || all.contains("QUITAR")
+        return all.contains("BUSCAR") || all.contains("SEARCH") || all.contains("SUBIR") || all.contains("QUITAR")
     }
 
-    /**
-     * Criterio: 1) lista de prioridad del usuario; 2) NUEVA; 3) mayor valoración.
-     */
+    /** Do not choose from a partial read: the unread card could be the best one. */
     fun choose(cards: List<ScoredCard>, priorityNames: List<String>): ScoredCard? {
-        if (cards.isEmpty()) return null
-
-        val prioNorm = priorityNames.map { normalize(it) }.filter { it.length >= 3 }
-        if (prioNorm.isNotEmpty()) {
-            val byPriority = cards.filter { c ->
-                val n = normalize(c.name)
-                n.isNotEmpty() && prioNorm.any { p ->
-                    n.contains(p) || p.contains(n)
-                }
-            }
-            if (byPriority.isNotEmpty()) {
-                return byPriority.maxBy { it.rating }
-            }
+        if (cards.size != 3 || cards.any { it.rating == null }) return null
+        val priorities = priorityNames.map { normalize(it) }.filter { it.length >= 3 }
+        val priorityCards = cards.filter { c ->
+            val name = normalize(c.name)
+            name.length >= 3 && priorities.any { p -> name.contains(p) || p.contains(name) }
         }
-
-        val news = cards.filter { it.isNew }
-        if (news.isNotEmpty()) return news.maxBy { it.rating }
-
-        return cards.maxBy { it.rating }
+        val candidates = priorityCards.ifEmpty { cards.filter { it.isNew }.ifEmpty { cards } }
+        return candidates.maxByOrNull { it.rating!! }
     }
 
-    private fun normalize(s: String): String {
-        val base = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
-        val stripped = Regex("""\p{InCombiningDiacriticalMarks}+""").replace(base, "")
-        return stripped
-            .replace("ı", "i").replace("ß", "ss")
-            .replace(Regex("""[^a-z ]"""), "")
-            .replace(Regex("""\s+"""), " ")
-            .trim()
-    }
+    private fun normalize(s: String): String = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
+        .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+        .replace("ı", "i").replace("ß", "ss")
+        .replace(Regex("[^a-z ]"), "").replace(Regex("\\s+"), " ").trim()
 }
