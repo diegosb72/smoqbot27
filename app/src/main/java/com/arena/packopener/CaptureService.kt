@@ -321,7 +321,7 @@ class CaptureService : Service() {
                         overlay?.setTemporarilyHidden(true)
                         // Wait for the window transaction, and keep the overlay
                         // hidden until Android reports the gesture has finished.
-                        handler.postDelayed gesture@{
+                        handler.postDelayed(gesture@{
                             if (stopping || !active) {
                                 overlay?.setTemporarilyHidden(false)
                                 busy = false
