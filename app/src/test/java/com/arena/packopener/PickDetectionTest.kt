@@ -53,7 +53,7 @@ class PickDetectionTest {
         val brain = BotBrain { config() }
         brain.reset(1000)
         assertTrue(brain.decide(emptyList(), 720, 1560, 22000) is Decision.None)
-        assertTrue(brain.decide(emptyList(), 720, 1560, 47000) is Decision.Stop)
+        assertTrue(brain.decide(emptyList(), 720, 1560, 122000) is Decision.Stop)
     }
     @Test fun requiresStableReadAndNeverRepeatedlyTapsSamePick() {
         val brain = BotBrain { config() }
@@ -62,7 +62,7 @@ class PickDetectionTest {
         assertTrue(brain.decide(pick(), 720, 1560, 3000) is Decision.None)
         assertTrue(brain.decide(pick(), 720, 1560, 4000) is Decision.Tap)
         assertTrue(brain.decide(pick(), 720, 1560, 9000) is Decision.None)
-        assertTrue(brain.decide(pick(), 720, 1560, 50000) is Decision.Stop)
+        assertTrue(brain.decide(pick(), 720, 1560, 125000) is Decision.Stop)
     }
     @Test fun modeSafeNotifiesWithoutSelecting() {
         val brain = BotBrain { config(safe = true) }

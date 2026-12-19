@@ -143,8 +143,8 @@ class BotBrain(private val cfg: () -> BotConfig) {
                 return Decision.Stop("Reserva de monedas alcanzada ($co)")
             }
         }
-        if (lastProgressAt > 0 && now - lastProgressAt > 45_000) {
-            return Decision.Stop("Sin actividad reconocida durante 45 s")
+        if (lastProgressAt > 0 && now - lastProgressAt > 120_000) {
+            return Decision.Stop("Sin actividad reconocida durante 120 s")
         }
 
         // anti doble toque

@@ -261,6 +261,8 @@ class CaptureService : Service() {
                 handler.post {
                     if (stopping) return@post
                     lastItems = items
+                    val recognized = PickParser.parse(items, realW, realH)
+                    android.util.Log.i("PackCapture", "Frame: ${items.size} OCR boxes, ${recognized.size} card regions, ratings=${recognized.map { it.rating }}")
                     brain.feedCoins(items, realH)
                     handleDecision(brain.decide(items, realW, realH, System.currentTimeMillis()))
                 }
