@@ -78,6 +78,12 @@ adb("shell", "appops", "set", PACKAGE, "SYSTEM_ALERT_WINDOW", "allow")
 adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
 adb("shell", "settings", "put", "secure", "enabled_accessibility_services", f"{PACKAGE}/.TapService")
 adb("shell", "settings", "put", "secure", "accessibility_enabled", "1")
+for _ in range(30):
+    if "Accessibility connected" in adb("logcat", "-d", "-s", "PackGesture:I"):
+        break
+    time.sleep(1)
+else:
+    raise AssertionError("El servicio de accesibilidad no se conectó en el emulador")
 adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 time.sleep(3)
 if seek("swAutoPick").get("checked") != "true": click(seek("swAutoPick"))

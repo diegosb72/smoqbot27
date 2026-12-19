@@ -44,6 +44,7 @@ class TapService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        android.util.Log.i("PackGesture", "Accessibility connected")
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
