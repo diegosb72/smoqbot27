@@ -25,7 +25,14 @@ class TapService : AccessibilityService() {
                 val path = Path().apply { moveTo(x, y) }
                 val stroke = GestureDescription.StrokeDescription(path, 0, 60)
                 val gesture = GestureDescription.Builder().addStroke(stroke).build()
-                svc.dispatchGesture(gesture, null, null)
+                svc.dispatchGesture(gesture, object : GestureResultCallback() {
+                    override fun onCompleted(gestureDescription: GestureDescription?) {
+                        android.util.Log.i("PackGesture", "Gesture completed")
+                    }
+                    override fun onCancelled(gestureDescription: GestureDescription?) {
+                        android.util.Log.w("PackGesture", "Gesture cancelled")
+                    }
+                }, null)
             } catch (t: Throwable) {
                 false
             }

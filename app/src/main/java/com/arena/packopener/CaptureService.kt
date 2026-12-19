@@ -242,7 +242,7 @@ class CaptureService : Service() {
             val sx = realW / sbmp.width.toFloat()
             val sy = realH / sbmp.height.toFloat()
 
-            OcrAnalyzer.analyzeForGame(sbmp) { raw ->
+            OcrAnalyzer.analyzeForGame(sbmp, requireNames = Prefs.targetName.isNotBlank()) { raw ->
                 try {
                     sbmp.recycle()
                 } catch (_: Throwable) {

@@ -21,14 +21,18 @@ object OcrAnalyzer {
     /** Re-read likely pick cards enlarged, preserving their original coordinates.
      * Full-screen OCR remains authoritative for buttons; disagreements in a
      * card's score are treated as unreadable by PickParser. */
-    fun analyzeForGame(bitmap: Bitmap, onDone: (List<OcrItem>) -> Unit) {
+    fun analyzeForGame(bitmap: Bitmap, requireNames: Boolean = false, onDone: (List<OcrItem>) -> Unit) {
         analyze(bitmap) { full ->
             val w = bitmap.width
             val h = bitmap.height
             // A single recognizable card can be enough to justify a closer
             // look; special designs must not need to match a template first.
             // Do not perform the extra scans on obvious pack/result screens.
-            if (PickParser.parse(full, w, h).isEmpty() || obviousNonPick(full)) {
+            val quickCards = PickParser.parse(full, w, h)
+            if (quickCards.size == 3 && quickCards.all { it.rating != null && (!requireNames || it.name.length >= 3) }) {
+                // Most frames are already clear; avoid three extra OCR passes.
+                onDone(full)
+            } else if (quickCards.isEmpty() || obviousNonPick(full)) {
                 onDone(full)
             } else {
                 val regions = listOf(

@@ -35,6 +35,10 @@ public class FakeGameActivity extends Activity {
             image.setImageBitmap(BitmapFactory.decodeStream(stream));
         } catch (IOException e) { throw new RuntimeException(e); }
     }
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        Log.i("FakeGame", "event=" + event.getAction() + " x=" + event.getX() + " y=" + event.getY());
+        return super.dispatchTouchEvent(event);
+    }
     @Override public boolean onTouchEvent(MotionEvent event) {
         if (event.getAction() != MotionEvent.ACTION_UP) return true;
         float x = event.getX() / image.getWidth(), y = event.getY() / image.getHeight();

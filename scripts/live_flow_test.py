@@ -121,7 +121,7 @@ while time.monotonic() < deadline:
     time.sleep(2)
 else:
     log = adb("logcat", "-d", "-s", "FakeGame:I")
-    detailed = adb("logcat", "-d", "-s", "PackCapture:I", "FakeGame:I", "AndroidRuntime:E")
+    detailed = adb("logcat", "-d", "-s", "PackCapture:I", "PackGesture:I", "FakeGame:I", "AndroidRuntime:E")
     nodes = list(dump().iter("node"))
     visible = " | ".join(n.get("text", "") for n in nodes if n.get("text", ""))
     raise AssertionError("No avanzó por pick y sobre. Pantalla: " + visible + "\nRegistros: " + detailed[-7000:])
