@@ -319,20 +319,35 @@ class CaptureService : Service() {
                         // A panel dragged over a card/button must not intercept
                         // the accessibility gesture itself.
                         overlay?.setTemporarilyHidden(true)
-                        handler.postDelayed({ overlay?.setTemporarilyHidden(false) }, 180)
-                        val accepted = TapService.tap(d.x + ox, d.y + oy)
-                        if (!accepted) {
-                            overlay?.setTemporarilyHidden(false)
-                            stopEverything("No se pudo enviar el toque; revisa accesibilidad")
-                            return@postDelayed
-                        }
-                        // TOQUE EXTRA 0,15 s después de SKIP/OK, en la zona del SKIP
-                        // (lo antes posible, para no caer en la pantalla de resultados)
-                        if (isSkipOrOk(label)) {
-                            handler.postDelayed({ executePostActionTap() }, 150)
-                        }
+                        // Wait for the window transaction, and keep the overlay
+                        // hidden until Android reports the gesture has finished.
+                        handler.postDelayed gesture@{
+                            if (stopping || !active) {
+                                overlay?.setTemporarilyHidden(false)
+                                busy = false
+                                return@gesture
+                            }
+                            val accepted = TapService.tap(d.x + ox, d.y + oy) { completed ->
+                                handler.post {
+                                    overlay?.setTemporarilyHidden(false)
+                                    if (!completed && !stopping) {
+                                        stopEverything("Toque cancelado; revisa accesibilidad")
+                                    } else {
+                                        if (completed && isSkipOrOk(label) && !stopping && active) {
+                                            handler.postDelayed({ executePostActionTap() }, 150)
+                                        }
+                                        handler.postDelayed({ busy = false }, 320)
+                                    }
+                                }
+                            }
+                            if (!accepted) {
+                                overlay?.setTemporarilyHidden(false)
+                                stopEverything("No se pudo enviar el toque; revisa accesibilidad")
+                            }
+                        }, 150)
+                    } else {
+                        busy = false
                     }
-                    handler.postDelayed({ busy = false }, 320)
                 }, delay.toLong())
             }
             Decision.None -> busy = false
